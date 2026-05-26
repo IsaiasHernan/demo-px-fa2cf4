@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protótipo — Premia Pix</title>
+<style>
+:root{
+  --p0:#1d1640; --p1:#241c49; --p2:#2e2560; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+  --gold:#FFC83D; --orange:#FF7A00; --green:#00B86B; --green2:#16A34A; --wa:#25D366;
+  --text:#FFFFFF; --dim:#B4AED4; --faded:#7a72a3;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#06031a;color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;border:none;font-family:inherit}
+
+#protobar{position:sticky;top:0;z-index:60;width:100%;background:#150d33;color:#fff;display:flex;gap:10px;align-items:center;padding:11px 18px;flex-wrap:wrap;box-shadow:0 2px 16px rgba(0,0,0,.4);border-bottom:1px solid var(--line)}
+#protobar strong{color:var(--gold);font-size:14px}
+#protobar select,#protobar .pbtn{font-size:13px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:#2c2358;color:#fff}
+#protobar .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+#protobar .seg button{border-radius:0;background:#2c2358;color:#fff;padding:7px 12px;font-size:13px}
+#protobar .seg button.active{background:linear-gradient(135deg,var(--orange),var(--gold));color:#1a1538;font-weight:800}
+#protobar .hint{font-size:11px;color:#b9aee0;margin-left:auto}
+#muteBtn.muted{opacity:.5}
+
+#phoneWrap{padding:30px 0 60px;display:flex;justify-content:center;width:100%}
+.phone{width:392px;max-width:96vw;height:810px;background:#0a0a0a;border-radius:46px;padding:11px;box-shadow:0 25px 70px rgba(0,0,0,.6);position:relative}
+.phone .notch{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:118px;height:23px;background:#0a0a0a;border-radius:14px;z-index:30}
+.screenArea{width:100%;height:100%;border-radius:36px;overflow-y:auto;overflow-x:hidden;position:relative;background:var(--p1)}
+.screenArea::-webkit-scrollbar{width:0}
+
+.screen{display:none;flex-direction:column;min-height:100%;background:linear-gradient(180deg,#241c49 0%,#2e2560 60%,#241c49 100%);color:#fff}
+.screen.active{display:flex}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 4px;font-size:12px}
+.logo{font-weight:900;font-size:17px;letter-spacing:-.4px}.logo b{color:var(--gold)}
+.selo{background:rgba(0,184,107,.13);color:#7df0c2;border:1px solid rgba(0,184,107,.3);padding:4px 10px;border-radius:20px;font-weight:700;font-size:10px}
+.ratinho{display:flex;align-items:center;gap:11px;padding:12px 20px 2px}
+.face{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe27a,#e6a700);display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;border:2px solid rgba(255,255,255,.85)}
+.bubble{background:rgba(255,255,255,.06);border-radius:16px;border-top-left-radius:4px;padding:10px 13px;font-size:14px;font-weight:600;color:#efeefb}
+.body{flex:1;padding:12px 22px 26px;display:flex;flex-direction:column;gap:16px}
+h1.head{font-size:26px;line-height:1.14;font-weight:900;letter-spacing:-.7px;text-align:center}
+h1.head .g{color:var(--gold)}
+.sub{font-size:15px;color:var(--dim);text-align:center;line-height:1.5}
+.tag{display:inline-block;background:linear-gradient(135deg,var(--orange),var(--gold));color:#1a1538;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.6px;align-self:center}
+
+.countdown{display:flex;gap:8px;justify-content:center}
+.cdbox{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:11px;padding:7px 11px;text-align:center;min-width:56px}
+.cdbox b{font-size:21px;font-weight:900;display:block}.cdbox small{font-size:9px;color:var(--gold);letter-spacing:1px}
+
+.cta{width:100%;min-height:58px;border-radius:15px;font-size:18px;font-weight:900;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .06s;color:#1a1538;background:linear-gradient(135deg,var(--orange),var(--gold));box-shadow:0 8px 26px rgba(255,150,0,.32)}
+.cta:active{transform:translateY(2px)}
+.cta.green{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;box-shadow:0 8px 26px rgba(0,184,107,.32)}
+.cta.wa{background:linear-gradient(135deg,#25D366,#1da851);color:#fff;box-shadow:0 8px 26px rgba(37,211,102,.32)}
+.cta.pulse{animation:pulse 1.7s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@media (prefers-reduced-motion: reduce){.cta.pulse{animation:none}}
+.micro{font-size:12px;color:var(--faded);text-align:center}
+.foot{padding:18px;font-size:9.5px;color:var(--faded);text-align:center;border-top:1px solid var(--line);margin-top:auto;line-height:1.6}
+
+.input{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:15px;font-size:16px;background:rgba(255,255,255,.04);color:#fff}
+.input::placeholder{color:#8b82b5}.input:focus{outline:none;border-color:var(--gold)}
+.field-err{border-color:#ff5b5b!important}
+.errmsg{font-size:12px;font-weight:600;display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--dim)}.chk input{margin-top:2px;width:18px;height:18px;accent-color:var(--gold)}
+
+.player{background:#0c0c14;border-radius:15px;aspect-ratio:16/9;position:relative;overflow:hidden;border:1px solid var(--line)}
+.player::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,122,0,.28),transparent 60%)}
+.player .ratface{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;opacity:.45}
+.player .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:rgba(255,122,0,.95);color:#fff;font-size:25px;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 6px 20px rgba(255,122,0,.5);cursor:pointer}
+.player .time{position:absolute;bottom:9px;right:10px;background:rgba(0,0,0,.7);padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;z-index:3}
+.player .seek{position:absolute;bottom:0;left:0;height:4px;background:var(--gold);width:0;z-index:4;transition:width .2s linear}
+.review,.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.live{font-size:12px;color:var(--gold);font-weight:700;text-align:center}
+
+/* comentários facebook */
+.fbtitle{font-size:12px;color:var(--dim);font-weight:700;border-top:1px solid var(--line);padding-top:14px}
+.fbwrap{display:flex;flex-direction:column;gap:13px}
+.fbc{display:flex;gap:9px}
+.fbc .pic{width:34px;height:34px;border-radius:50%;background:#3a2d6e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#cdb6ff;flex-shrink:0}
+.fbbubble{background:rgba(255,255,255,.055);border-radius:15px;padding:8px 12px;font-size:13px;color:#e8e6f5;line-height:1.42}
+.fbbubble b{color:#cfe0ff;font-size:12.5px;display:block;margin-bottom:2px}
+.fbmeta{font-size:11px;color:var(--faded);margin:4px 0 0 8px;display:flex;gap:14px;font-weight:700}.fbmeta .lk{color:#6ea8ff}
+.fbreply{margin-top:9px;margin-left:18px}.fbreply .pic{background:linear-gradient(135deg,var(--orange),var(--gold))}.fbreply .fbbubble b{color:var(--gold)}
+.fbmore{font-size:13px;color:#6ea8ff;font-weight:700;text-align:center;cursor:pointer;padding:4px}
+
+/* jogos */
+.gamecard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;display:flex;align-items:center;gap:13px;position:relative;cursor:pointer;transition:transform .14s,border-color .14s,box-shadow .14s;min-height:76px}
+.gamecard:hover{border-color:rgba(255,200,61,.4)}
+.gamecard:active{transform:scale(.98)}
+.gamecard.hot{border-color:var(--gold);background:linear-gradient(135deg,rgba(255,200,61,.12),rgba(255,122,0,.05));box-shadow:0 6px 22px rgba(255,170,0,.13)}
+.gamecard .ico{font-size:28px;width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:15px;background:linear-gradient(145deg,#4d3f9a,#322a68);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.22)}
+.gamecard.hot .ico{background:linear-gradient(145deg,#6b551f,#4a3a66);border-color:rgba(255,200,61,.5)}
+.gamecard .gt{flex:1;min-width:0}.gamecard .gt b{font-size:14.5px;display:block;line-height:1.15;margin-bottom:2px}.gamecard .gt small{color:var(--dim);font-size:11.5px;line-height:1.25}
+.gamecard .play2{flex-shrink:0;background:linear-gradient(135deg,var(--orange),var(--gold));color:#1a1538;font-weight:900;border-radius:11px;padding:10px 13px;font-size:12.5px;white-space:nowrap}
+.taghot{position:absolute;top:-10px;left:14px;background:linear-gradient(135deg,var(--gold),var(--orange));color:#1a1538;font-size:10px;font-weight:900;padding:3px 10px;border-radius:20px;box-shadow:0 3px 9px rgba(0,0,0,.35)}
+
+.wheelWrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:6px}
+.pointer{font-size:28px;margin-bottom:-16px;z-index:5;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.wheel{width:252px;height:252px;border-radius:50%;border:6px solid #fff;transition:transform 3.8s cubic-bezier(.15,.66,.18,1);position:relative;box-shadow:0 0 44px rgba(255,200,61,.4)}
+.wheel .hub{position:absolute;top:50%;left:50%;width:44px;height:44px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:19px;z-index:3}
+.wlbl{position:absolute;color:#fff;font-weight:900;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.7);transform:translate(-50%,-50%)}
+.rolFlash{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) scale(.8);font-size:26px;font-weight:900;color:var(--gold);text-align:center;background:rgba(20,13,40,.86);padding:12px 20px;border-radius:16px;border:2px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transition:.25s;z-index:10;pointer-events:none;white-space:nowrap}
+.rolFlash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+.bar{height:9px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--gold));transition:width .12s}
+.scratchGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.scratchCell{aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.15);position:relative;cursor:pointer;overflow:hidden;transition:transform .1s}
+.scratchCell:active{transform:scale(.93)}
+.scratchCell .rev{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--gold);background:radial-gradient(circle at 50% 38%,#3a2d6e,#241c49);z-index:1;line-height:1}
+.scratchCell .cov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;letter-spacing:1px;color:#6a6a82;z-index:2;background:repeating-linear-gradient(45deg,#d2d2de 0 7px,#b4b4c6 7px 14px);text-shadow:0 1px 0 rgba(255,255,255,.6);transition:opacity .35s ease,transform .35s ease}
+.scratchCell .cov::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.55) 50%,transparent 68%)}
+.scratchCell.open .cov{opacity:0;transform:scale(1.25)}
+.scratchCell.win{border-color:var(--gold);box-shadow:0 0 16px rgba(255,200,61,.5)}
+.scratchCell.win .rev{color:var(--gold)}
+.scratchCell.lose{border-color:rgba(255,255,255,.1)}
+.scratchCell.lose .rev{color:var(--faded)}
+
+.qopt{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px;font-size:16px;font-weight:700;text-align:left;color:#fff;transition:.12s}
+.qopt:active{transform:scale(.98)}.qopt.correct{border-color:var(--green);background:rgba(0,184,107,.16)}
+.qhint{font-size:13px;color:#7df0c2;background:rgba(0,184,107,.09);border-radius:12px;padding:9px 13px}
+/* A6 Chutão da Copa */
+.golField{position:relative;height:262px;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:6px;background:linear-gradient(180deg,#2e2560 0%,#22a14a 52%,#178a3c 100%)}
+.golField::after{content:'';position:absolute;left:0;right:0;bottom:0;height:42%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 20px,transparent 20px 40px)}
+.golNet{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:292px;height:160px;border:4px solid #fff;border-bottom:none;border-radius:8px 8px 0 0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 10px,transparent 10px 20px),repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 10px,transparent 10px 20px);box-shadow:0 0 0 4px rgba(255,255,255,.07)}
+.golKeeper{position:absolute;top:97px;left:50%;transform:translate(-50%,-50%);font-size:34px;transition:transform .3s cubic-bezier(.4,1.4,.5,1);z-index:3;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.golTarget{position:absolute;top:50px;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:14px;border:2.5px dashed var(--gold);background:rgba(255,200,61,.16);color:var(--gold);font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;padding:0;line-height:1.05;text-align:center;animation:tgtPulse 1.1s ease-in-out infinite}
+.golTarget:active{transform:translate(-50%,-50%) scale(.9)}
+@keyframes tgtPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,61,.45)}50%{box-shadow:0 0 0 9px rgba(255,200,61,0)}}
+.golField.shot .golTarget{pointer-events:none;animation:none}
+.golTarget.revealed{background:radial-gradient(circle at 50% 40%,#2e2560,#1a1438);border-style:solid;border-color:rgba(255,255,255,.22);color:#cfcadf;font-size:13px;animation:none}
+.golTarget.revealed.big{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,200,61,.45)}
+.golTarget.revealed.won{border-color:var(--gold);background:radial-gradient(circle at 50% 40%,#5c4a1e,#2e2560);color:var(--gold);font-size:24px;box-shadow:0 0 20px rgba(255,200,61,.7)}
+.golBall{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:38px;z-index:5;transition:transform .6s cubic-bezier(.25,.7,.35,1),opacity .3s}
+.golHint{font-size:13px;color:var(--gold);font-weight:700;text-align:center}
+.golFlash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:var(--gold);text-shadow:0 3px 14px rgba(0,0,0,.5);opacity:0;transition:.25s;z-index:4;pointer-events:none}
+.golFlash.on{opacity:1;transform:scale(1.05)}
+
+/* hero crédito (vitória) */
+.creditHero{background:radial-gradient(circle at 50% 35%,rgba(255,200,61,.16),transparent 70%);border:1.5px solid var(--gold);border-radius:20px;padding:18px;text-align:center;box-shadow:0 0 40px rgba(255,200,61,.22)}
+.chLbl{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:800}
+.chVal{font-size:54px;font-weight:900;line-height:1;margin:4px 0;text-shadow:0 4px 26px rgba(255,200,61,.5)}
+.chSub{font-size:13px;color:var(--dim);font-weight:600}
+.explain{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:13.5px;line-height:1.5;color:#eee}.explain b{color:var(--gold)}
+.vslLeg{font-size:12px;color:#dfeae6;text-align:center}
+
+/* banner do Ratinho (substitui foto real do apresentador) */
+.banner{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(110deg,#1a1330 0%,#3a2a08 55%,#0f0a22 100%);border:1px solid rgba(255,200,61,.3);padding:14px;display:flex;align-items:center;gap:12px;min-height:104px}
+.banner .bnRat{width:74px;height:74px;border-radius:12px;background:radial-gradient(circle at 40% 30%,#ffe27a,#c98a00);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.banner .bnRat .mk{font-size:30px}.banner .bnRat small{font-size:9px;font-weight:900;color:#1a1538;letter-spacing:1px}
+.banner .bnTxt{flex:1;text-align:right}
+.banner .bnTxt small{font-size:10px;color:#ffd97a;font-weight:700;letter-spacing:1px}
+.banner .bnTxt b{display:block;font-size:34px;font-weight:900;color:var(--gold);line-height:1;text-shadow:0 2px 0 #8a5e00,0 4px 14px rgba(255,200,61,.5)}
+.banner .bnTxt .lg{font-size:12px;font-weight:900;color:#fff;letter-spacing:1px}
+.banner .ph{position:absolute;bottom:3px;left:10px;font-size:8px;color:rgba(255,255,255,.35)}
+
+/* pacotes */
+.creditBanner{background:rgba(0,184,107,.14);border:1px solid rgba(0,184,107,.45);border-radius:12px;padding:11px;font-size:13px;font-weight:700;color:#7df0c2;text-align:center}
+.pkgs{display:flex;flex-direction:column;gap:10px}
+.pkg{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;position:relative;transition:.14s}
+.pkg:active{transform:scale(.99)}
+.pkg .pl{font-weight:800;font-size:16px}.pkg .pl small{display:block;color:var(--dim);font-weight:600;font-size:12px}
+.pkg .pr{font-weight:900;font-size:19px;color:var(--gold)}
+.pkg.sel{border-color:var(--gold);background:linear-gradient(135deg,rgba(255,200,61,.1),rgba(255,122,0,.04))}
+.pkg .star{position:absolute;top:-11px;left:16px;background:linear-gradient(135deg,var(--gold),var(--orange));color:#1a1538;font-size:10px;font-weight:900;padding:3px 10px;border-radius:20px}
+.timer{text-align:center;font-weight:800;color:var(--gold);font-size:13px}
+.skip{text-align:center;font-size:12px;color:var(--faded);text-decoration:underline;cursor:pointer}
+.locked{text-align:center;font-size:12px;color:var(--gold);font-weight:700;background:rgba(255,200,61,.08);border:1px dashed rgba(255,200,61,.4);border-radius:12px;padding:12px}
+
+/* checkout */
+#A9.active{background:linear-gradient(180deg,#2e2560,#241c49)}
+.ckModal{background:#fff;color:#1a1538;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);margin:6px 0}
+.ckHead{background:linear-gradient(135deg,#241c49,#2e2560);color:#fff;padding:14px;text-align:center}.ckHead b{font-size:14px}.ckHead .sec{font-size:10px;color:#7df0c2;margin-top:2px}
+.ckBody{padding:16px;display:flex;flex-direction:column;gap:12px}
+.ckBanner{background:#FEF2F2;color:#b42318;padding:7px;text-align:center;font-size:11px;font-weight:800;border-radius:8px}
+/* A9 hero banner (troca pelo PNG real: banner_checkout_premia_pix.png na mesma pasta) */
+.ckHero{position:relative;width:100%;aspect-ratio:3/1;overflow:hidden;background:linear-gradient(135deg,#241c49,#2e2560)}
+.ckHero>img{width:100%;height:100%;object-fit:cover;display:block}
+.ckHeroFb{position:absolute;inset:0;display:flex;align-items:center;padding:0 16px;background:radial-gradient(130% 150% at 16% 50%,#322875 0%,#241c49 72%);overflow:hidden}
+.ckHeroFb .coin{position:absolute;opacity:.18;filter:blur(.4px)}
+.ckHeroFb .l{flex:1.15;display:flex;flex-direction:column;gap:4px;z-index:2}
+.ckHeroFb .wm{font-size:10px;font-weight:800;letter-spacing:.6px;color:#fff;opacity:.9}.ckHeroFb .wm b{color:var(--gold)}
+.ckHeroFb .big{font-size:30px;font-weight:900;color:var(--gold);line-height:.92;text-shadow:0 2px 14px rgba(255,200,61,.45)}
+.ckHeroFb .rib{align-self:flex-start;margin-top:2px;background:var(--gold);color:#241c49;font-size:9px;font-weight:900;padding:3px 9px;border-radius:20px;letter-spacing:.3px}
+.ckHeroFb .r{flex:.85;height:100%;position:relative;z-index:1}
+.ckHeroFb .r::after{content:'';position:absolute;right:0;top:8%;bottom:8%;width:2px;background:linear-gradient(180deg,transparent,rgba(255,200,61,.55),transparent)}
+.ckHeroFb .rat{position:absolute;right:4px;bottom:6px;display:flex;flex-direction:column;align-items:center;gap:1px;color:rgba(255,255,255,.4);font-size:8px;font-weight:700;letter-spacing:.4px}.ckHeroFb .rat b{font-size:22px;opacity:.55}
+.ckSec h3{font-size:11px;font-weight:800;color:#241c49;margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.ckSec h3 .n{background:var(--orange);color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;margin-right:5px}
+.ckInput{background:#F7F8FB;border:1.5px solid #E7E9F0;border-radius:10px;padding:13px;font-size:15px;color:#1a1538;width:100%;margin-bottom:7px}
+.ckInput:focus{outline:none;border-color:var(--orange)}.ckInput.field-err{border-color:#dc2626}
+.ckHint{font-size:11px;color:#8a90a0;margin:-3px 0 2px}
+.ckInt{background:linear-gradient(135deg,#2e2560,#241c49);border-radius:13px;padding:12px;color:#fff}
+.ckIntTitle{font-size:10.5px;color:var(--gold);text-align:center;margin-bottom:9px;font-weight:800;letter-spacing:.4px}
+.ckIntItem{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,200,61,.28);border-radius:11px;padding:10px;display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer;transition:.12s}
+.ckIntItem:last-child{margin-bottom:0}.ckIntItem:active{transform:scale(.99)}
+.ckIntItem.on{background:rgba(255,200,61,.15);border-color:var(--gold)}
+.ckIntCb{width:22px;height:22px;border:2px solid var(--gold);border-radius:6px;flex-shrink:0;position:relative}
+.ckIntItem.on .ckIntCb{background:var(--gold)}.ckIntItem.on .ckIntCb::after{content:'✓';position:absolute;top:-4px;left:2px;color:#1a1538;font-weight:900;font-size:17px}
+.ckIntIco{font-size:26px}.ckIntTxt{flex:1}.ckIntTxt .n{color:var(--gold);font-weight:800;font-size:13.5px}.ckIntTxt .d{color:var(--dim);font-size:11px}
+.ckIntPr{color:#7df0c2;font-weight:900;font-size:13px;white-space:nowrap}
+.pixonly{background:#F0FDF4;border:1.5px solid var(--green);border-radius:12px;padding:13px;display:flex;align-items:center;gap:10px;color:#166534;font-weight:800;font-size:14px}.pixonly small{display:block;font-weight:500;color:#15803d;font-size:11px}
+.resumo{background:#F7F8FB;border-radius:10px;padding:12px}
+.line{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#555}
+.line.desc{color:var(--green2);font-weight:700}
+.line.tot{border-top:1px dashed #ddd;margin-top:5px;padding-top:7px;font-size:18px;font-weight:900;color:#1a1538}
+.cofre{background:#FFF7ED;border:1px dashed var(--orange);border-radius:10px;padding:9px 11px;font-size:12px;color:#9a3412;font-weight:600;display:none}
+.trustRow{display:flex;justify-content:center;gap:12px;font-size:10px;color:#9aa}
+
+/* obrigado */
+#A10.active{background:linear-gradient(180deg,#16794e,#241c49)}
+.lucky{font-size:30px;font-weight:900;letter-spacing:3px;text-align:center;background:#fff;color:#1a1538;border-radius:16px;padding:16px}
+.confirmbox{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.7}
+.grpcount{font-size:12px;color:#7df0c2;font-weight:800;text-align:center;margin-top:8px}
+
+/* bônus (loss) */
+#AB.active{background:linear-gradient(180deg,#3a2452,#241c49)}
+.lossEmoji{font-size:60px;text-align:center}
+.lossHero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+.lossHero .big{font-size:38px;font-weight:900;color:#ffb86b}
+.lossHero small{color:var(--dim);font-size:13px}
+.bonusReport{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 13px;display:flex;flex-direction:column}
+.brHead{font-size:11px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;padding:9px 0 5px;border-bottom:1px solid var(--line)}
+.brRow{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line);color:#efeefb}
+.brRow .res{font-weight:800}.brRow .res.win{color:var(--gold)}.brRow .res.miss{color:var(--dim);font-weight:600}
+.brTot{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:800;padding:10px 0 6px;border-top:2px solid rgba(255,200,61,.3);margin-top:2px;color:#fff}
+.brTot b{color:var(--gold);font-size:17px}
+.bonusTrust{font-size:12px;color:#7df0c2;background:rgba(0,184,107,.1);border:1px solid rgba(0,184,107,.2);border-radius:12px;padding:10px 13px;text-align:center;line-height:1.4}.bonusTrust b{color:#aef5d0}
+
+.qr{width:170px;height:170px;margin:0 auto;display:grid;grid-template-columns:repeat(21,1fr);border:8px solid #fff;border-radius:8px;background:#fff}
+.qr i{background:#fff}.qr i.b{background:#111}
+.copybtn{width:100%;border:1.5px solid var(--green);color:#7df0c2;background:rgba(0,184,107,.1);border-radius:12px;padding:13px;font-weight:800}
+
+.confetti{position:absolute;width:9px;height:14px;top:-20px;z-index:40;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(850px) rotate(620deg);opacity:1}}
+
+.toast{position:absolute;left:14px;right:14px;bottom:16px;z-index:55;background:#fff;color:#1a1538;border-radius:13px;padding:11px 13px;font-size:12.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateY(170%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);display:flex;align-items:center;gap:9px;border-left:4px solid var(--green)}
+.toast.show{transform:translateY(0)}
+.toast .av{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe27a,#e6a700);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.toast b{color:#1a1538}.toast small{display:block;color:#888;font-weight:500;font-size:10px}
+
+/* backoffice */
+#backoffice{display:none;width:100%;max-width:1160px;margin:24px;background:var(--p1);border-radius:16px;overflow:hidden;box-shadow:0 16px 50px rgba(0,0,0,.4);border:1px solid var(--line);min-height:620px}
+#backoffice.show{display:flex}
+.bo-side{width:240px;background:#150d33;padding:18px 0;flex-shrink:0;border-right:1px solid var(--line)}
+.bo-side .blogo{color:#fff;font-weight:900;padding:6px 20px 18px;font-size:16px}.bo-side .blogo b{color:var(--gold)}
+.bo-side a{display:block;padding:13px 20px;color:var(--dim);font-size:14px;cursor:pointer;border-left:3px solid transparent}
+.bo-side a:hover{background:rgba(255,255,255,.03)}.bo-side a.active{background:rgba(255,200,61,.07);color:#fff;border-left-color:var(--gold)}
+.bo-main{flex:1;padding:26px;background:#0b0726;overflow:auto}
+.bo-mod{display:none}.bo-mod.active{display:block}
+.bo-h{font-size:21px;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.kpi{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:15px}
+.kpi .k{font-size:11px;color:var(--faded);text-transform:uppercase}.kpi .v{font-size:25px;font-weight:900;margin:3px 0}.kpi .d{font-size:12px;font-weight:700}.kpi .up{color:#7df0c2}.kpi .alert{color:#ff8b8b}
+.panel{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h4{font-size:13px;color:var(--gold);margin-bottom:14px;text-transform:uppercase}
+.funnelrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}.funnelrow .name{width:96px;color:var(--dim)}
+.funnelbar{height:24px;border-radius:6px;background:linear-gradient(90deg,#6c5ce7,#9d4edd);display:flex;align-items:center;padding-left:9px;color:#fff;font-weight:700;font-size:12px}
+.funnelrow.leak .funnelbar{background:linear-gradient(90deg,#FF3B3B,#FF7A00)}.funnelrow.leak .name{color:#ff8b8b;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px;color:var(--dim)}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{color:var(--faded);text-transform:uppercase;font-size:11px}td{color:#eee}
+.pill{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.pill.green{background:rgba(0,184,107,.16);color:#7df0c2}.pill.gold{background:rgba(255,200,61,.14);color:var(--gold)}.pill.red{background:rgba(255,59,59,.14);color:#ff8b8b}.pill.grey{background:rgba(255,255,255,.06);color:var(--dim)}
+.dist{display:flex;gap:8px;flex-wrap:wrap}.dist span{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-weight:700;color:#eee;font-size:13px}
+.mini{font-size:12px;color:var(--faded);margin-top:6px}
+.tog{display:inline-block;width:42px;height:24px;background:var(--green);border-radius:20px;position:relative;vertical-align:middle}.tog::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;background:#fff;border-radius:50%}
+@media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}.bo-side{width:150px}}
+</style>
+</head>
+<body>
+
+<div id="protobar">
+  <strong>🎬 Premia Pix · MicroVSL</strong>
+  <div class="seg"><button id="tab-cli" class="active" onclick="setView('cli')">📱 Cliente</button><button id="tab-bo" onclick="setView('bo')">🖥️ Backoffice</button></div>
+  <label style="font-size:12px">Tela:
+    <select id="screenSelect" onchange="goScreen(this.value)">
+      <option value="A1">A1 · MicroVSL + Oferta 🎥</option>
+      <option value="A9">A9 · Checkout (CPF + Pix)</option>
+      <option value="A11">A11 · Pix pendente</option>
+      <option value="A5">A5 · Raspadinha (bump pós-Pix)</option>
+      <option value="A4">A4 · Roleta (bump pós-Pix)</option>
+      <option value="A6">A6 · Chutão da Copa ⚽ (bump pós-Pix)</option>
+      <option value="AB">AB · Resultado do bump</option>
+      <option value="A10">A10 · Obrigado + Clube 🎁</option>
+    </select>
+  </label>
+  <button class="pbtn" id="muteBtn" onclick="toggleMute()">🔊 Som</button>
+  <button class="pbtn" onclick="resetFlow()">↺ Reiniciar</button>
+  <span class="hint">Fluxo: A1(MicroVSL)→A9→A11→[bumps]→A10+Clube</span>
+</div>
+
+<div id="phoneWrap">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screenArea" id="screenArea">
+
+      <!-- A1 = MICROVSL (headline + vídeo de venda + oferta com delay VTurb + comentários) -->
+      <section class="screen active" id="A1">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="body">
+          <span class="tag">🔴 SORTEIO AO VIVO COM O RATINHO</span>
+          <h1 class="head">O Ratinho vai dar <span class="g">R$ 500 mil</span> pra uma pessoa comum. Pode ser <span class="g">VOCÊ</span>. 🍀</h1>
+          <p class="sub">Em 1 minuto o Ratinho te explica como entrar — é pelo Pix, é legalizado e o sorteio é ao vivo. Aperta o play 👇</p>
+          <div class="player" id="vslPlayer" onclick="playVSL()"><div class="ratface">🎤</div><div class="play" id="vslPlayBtn">▶</div><div class="time" id="vslTime">1:30</div><div class="seek" id="vslSeek"></div></div>
+          <p class="vslLeg" id="vslMicro">🎤 Aperta o play — o Ratinho fala com você</p>
+
+          <!-- OFERTA: só libera depois do vídeo (delay VTurb) -->
+          <div class="locked" id="lockBox">🔒 Assista o vídeo até o fim pra liberar seus títulos <span class="skip" onclick="revealOffer()">(pular · demo)</span></div>
+          <div id="offerBlock" style="display:none;flex-direction:column;gap:14px">
+            <div class="banner" style="justify-content:center"><div class="bnTxt" style="text-align:center"><small>CONCORRA A</small><b>R$ 500 MIL</b><span class="lg">PREMIA PIX</span></div></div>
+            <p class="sub">Escolhe seus <b style="color:var(--gold)">Títulos de Capitalização</b> — quanto mais título, mais chances dos <b style="color:var(--gold)">R$ 500 mil</b>!</p>
+            <div class="pkgs">
+              <div class="pkg" id="pkg0" onclick="setPackage(0)"><div class="pl">Início da Sorte<small>1 Título de Capitalização</small></div><div class="pr" id="pkgpr0">R$ 19,90</div></div>
+              <div class="pkg sel" id="pkg1" onclick="setPackage(1)"><span class="star">⭐ MAIS ESCOLHIDO</span><div class="pl">Sorte em Dobro<small>3 Títulos · 3x mais chances</small></div><div class="pr" id="pkgpr1">R$ 39,90</div></div>
+              <div class="pkg" id="pkg2" onclick="setPackage(2)"><div class="pl">Pé Quente<small>6 Títulos · 6x mais chances</small></div><div class="pr" id="pkgpr2">R$ 69,90</div></div>
+            </div>
+            <button class="cta pulse" onclick="goScreen('A9')">Quero meus títulos 🍀</button>
+          </div>
+
+          <!-- prova social: comentários estilo Facebook -->
+          <div class="fbtitle">💬 1.482 comentários</div>
+          <div class="fbwrap" id="fbwrap">
+            <div class="fbc"><div class="pic">S</div><div><div class="fbbubble"><b>Sandra Oliveira</b>achei q era furada mas o ratinho explicou tudinho no video, garanti meus titulos e ja to no grupo esperando o sorteio 🙏</div><div class="fbmeta"><span class="lk">👍 Curtir · 142</span><span>3h</span></div>
+              <div class="fbc fbreply"><div class="pic">🎤</div><div><div class="fbbubble"><b>Premia Pix</b>Que isso Sandra!! 🐭 Boa sorte no sorteio, viu?</div><div class="fbmeta"><span class="lk">👍 Curtir · 38</span><span>2h</span></div></div></div></div></div>
+            <div class="fbc"><div class="pic">R</div><div><div class="fbbubble"><b>Rogério Santos</b>o ratinho nao ia botar a cara dele numa coisa furada né, peguei 3 titulos foi rapidinho no pix</div><div class="fbmeta"><span class="lk">👍 Curtir · 89</span><span>5h</span></div></div></div>
+            <div class="fbc"><div class="pic">M</div><div><div class="fbbubble"><b>Maria Aparecida</b>assisti o video inteiro, faz todo sentido. ja garanti os meus pra concorrer aos 500 mil 😍 minha vizinha tbm entrou</div><div class="fbmeta"><span class="lk">👍 Curtir · 211</span><span>1d</span></div></div></div>
+          </div>
+          <div class="fbwrap" id="fbmoreWrap" style="display:none">
+            <div class="fbc"><div class="pic">G</div><div><div class="fbbubble"><b>Geraldo Souza</b>paguei no pix e em segundos ja tava valendo no meu nome, mais facil impossivel kkk</div><div class="fbmeta"><span class="lk">👍 Curtir · 64</span><span>6h</span></div></div></div>
+            <div class="fbc"><div class="pic">V</div><div><div class="fbbubble"><b>Vera Lúcia</b>meu marido nao acreditou ai mostrei o video do ratinho pra ele 😂 agr os dois concorrendo</div><div class="fbmeta"><span class="lk">👍 Curtir · 97</span><span>8h</span></div></div></div>
+            <div class="fbc"><div class="pic">F</div><div><div class="fbbubble"><b>Francisco das Chagas</b>to com fé, 500 mil ia mudar minha vida viu ratinho 🙏</div><div class="fbmeta"><span class="lk">👍 Curtir · 120</span><span>11h</span></div></div></div>
+            <div class="fbc"><div class="pic">E</div><div><div class="fbbubble"><b>Edna Moura</b>peguei 6 titulos, quanto mais chance melhor né, tudo certinho no pix</div><div class="fbmeta"><span class="lk">👍 Curtir · 41</span><span>1d</span></div></div></div>
+          </div>
+          <div class="fbmore" id="fbmore" onclick="verMaisComentarios()">Ver mais comentários</div>
+        </div>
+        <div class="foot">Premia Pix · Promoção comercial autorizada · Regulamento</div>
+      </section>
+
+      <!-- A4 ROLETA -->
+      <section class="screen" id="A4">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="ratinho"><div class="face">🎤</div><div class="bubble" id="a4hi">Segura o coração! Pode girar! 🎡</div></div>
+        <div class="body">
+          <div class="wheelWrap"><div class="pointer">🔻</div><div class="wheel" id="wheel"><div class="hub">🎁</div></div><div class="rolFlash" id="rolFlash"></div></div>
+          <button class="cta" id="spinBtn" onclick="spinWheel()">GIRAR 🎯</button>
+          <p class="micro">Ganha o que parar no ponteiro</p>
+        </div>
+      </section>
+
+      <!-- A5 RASPADINHA -->
+      <section class="screen" id="A5">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="ratinho"><div class="face">🎤</div><div class="bubble" id="a5hi">Escolhe uma e raspa! 👆</div></div>
+        <div class="body">
+          <p class="sub" style="margin-bottom:2px">Escolhe <b style="color:var(--gold)">1 das 8</b> raspadinhas e descobre o que tem embaixo 👇</p>
+          <div class="scratchGrid" id="scratchGrid"></div>
+          <p class="micro" id="scratchMicro">👆 Toca numa raspadinha pra revelar</p>
+        </div>
+      </section>
+
+      <!-- A6 CHUTÃO DA COPA -->
+      <section class="screen" id="A6">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="ratinho"><div class="face">🎤</div><div class="bubble" id="golHi">Escolhe o canto e MANDA pro gol! ⚽</div></div>
+        <div class="body">
+          <div class="golField" id="golField">
+            <div class="golNet"></div>
+            <div class="golKeeper" id="golKeeper">🧤</div>
+            <!-- 8 alvos injetados por buildGoalTargets() -->
+            <div class="golBall" id="golBall">⚽</div>
+            <div class="golFlash" id="golFlash">GOOOL! 🎉</div>
+          </div>
+          <p class="golHint" id="golHintTxt">👆 Toca no canto que você quer chutar</p>
+          <p class="micro">Cada gol = +1 título pra concorrer aos R$ 500 mil 🎟️</p>
+        </div>
+      </section>
+
+      <!-- A9 CHECKOUT -->
+      <section class="screen" id="A9">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="body">
+          <div class="ckModal">
+            <div class="ckHero">
+              <img src="banner_checkout_premia_pix.png" alt="Premia Pix — concorra a R$ 500 mil" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="ckHeroFb" style="display:none">
+                <span class="coin" style="top:14%;left:34%;font-size:18px">🪙</span>
+                <span class="coin" style="bottom:10%;left:46%;font-size:14px">💵</span>
+                <span class="coin" style="top:30%;left:58%;font-size:16px">🪙</span>
+                <div class="l">
+                  <div class="wm">PREMIA <b>PIX</b></div>
+                  <div class="big">R$ 500<br>MIL</div>
+                  <div class="rib">🏆 AO VIVO COM O RATINHO</div>
+                </div>
+                <div class="r"><div class="rat"><b>🎤</b>Ratinho</div></div>
+              </div>
+            </div>
+            <div class="ckHead"><b id="ckHeadPkg">Garantir meus Títulos</b><div class="sec">🔒 Só por Pix · cai na hora</div></div>
+            <div class="ckBody">
+              <div class="ckBanner">⏰ Sua reserva expira em 09:58</div>
+              <div class="ckSec"><h3><span class="n">1</span>Seus dados</h3>
+                <input class="ckInput" id="inCkName" placeholder="Seu nome completo">
+                <input class="ckInput" id="inCkPhone" placeholder="(DDD) 9 0000-0000" inputmode="numeric" oninput="maskPhone(this)">
+                <input class="ckInput" id="inCpf" placeholder="Seu CPF" inputmode="numeric" oninput="maskCPF(this);clearErr('inCpf')">
+                <p class="ckHint">Só pra registrar seus títulos no seu nome.</p>
+                <p class="errmsg" id="cpfErr" style="color:#dc2626">CPF inválido, confere?</p>
+              </div>
+              <div class="ckInt">
+                <div class="ckIntTitle">💸 QUER CONCORRER A R$ 500 NO PIX? ESCOLHE E JOGA DEPOIS DO PIX</div>
+                <div class="ckIntItem" id="gb-rasp" onclick="toggleGameBump('rasp')"><div class="ckIntCb"></div><div class="ckIntIco">🪙</div><div class="ckIntTxt"><div class="n">3x Raspadinha</div><div class="d">raspa 3 vezes seguidas</div></div><div class="ckIntPr">+R$ 9,90</div></div>
+                <div class="ckIntItem" id="gb-rol" onclick="toggleGameBump('rol')"><div class="ckIntCb"></div><div class="ckIntIco">🎡</div><div class="ckIntTxt"><div class="n">5 Roletas</div><div class="d">gira a roleta 5 vezes</div></div><div class="ckIntPr">+R$ 14,90</div></div>
+                <div class="ckIntItem" id="gb-gol" onclick="toggleGameBump('gol')"><div class="ckIntCb"></div><div class="ckIntIco">⚽</div><div class="ckIntTxt"><div class="n">3 Chutões da Copa</div><div class="d">chuta 3 vezes pro gol</div></div><div class="ckIntPr">+R$ 11,90</div></div>
+              </div>
+              <div class="ckSec"><h3><span class="n">2</span>Pagamento</h3><div class="pixonly">💚 PIX <small>Aprovação na hora · QR ou copia e cola</small></div></div>
+              <div class="resumo">
+                <div class="line"><span id="sumPkgName">3 Títulos</span><span id="sumPkgPrice">R$ 39,90</span></div>
+                <div class="line desc" id="descLine"><span>🎁 Crédito da Sorte</span><span id="descVal">− R$ 15,00</span></div>
+                <div class="line" id="bumpLine" style="display:none"><span>🎮 Jogos extras</span><span id="bumpVal">R$ 0,00</span></div>
+                <div class="line tot"><span>TOTAL NO PIX</span><span id="totalVal">R$ 24,90</span></div>
+              </div>
+              <div class="cofre" id="cofreNote">💰 Sobrou <b id="cofreVal">R$ 0</b> do seu Crédito! Guardamos no seu Cofre Premia Pix. 😉</div>
+              <div class="trustRow"><span>🔒 Seguro</span><span>⚡ Pix na hora</span><span>🎤 Premia Pix</span></div>
+              <button class="cta green" onclick="pay()">Pagar no Pix 🔒</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A10 OBRIGADO -->
+      <section class="screen" id="A10">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="body">
+          <h1 class="head" id="a10hi" style="font-size:22px">PRONTO! VOCÊ TÁ CONCORRENDO! 🎉</h1>
+          <p class="sub" id="a10sub">Seus Títulos de Capitalização estão garantidos!</p>
+          <div class="lucky" id="luckyNum">047 . 1239</div>
+          <div class="confirmbox">🏆 Concorrendo a: <b style="color:var(--gold)">R$ 500.000</b><br>📅 Sorteio: <b>ao vivo com o Ratinho</b><br>📲 A gente te avisa tudo no seu WhatsApp!</div>
+
+          <!-- OFERTA CLUBE PREMIA PIX (upsell único pós-compra) -->
+          <div id="clubeBox" style="display:flex;flex-direction:column;gap:12px;border:1.5px solid var(--gold);border-radius:20px;padding:16px;background:radial-gradient(circle at 50% 0%,rgba(255,200,61,.14),transparent 70%);box-shadow:0 0 40px rgba(255,200,61,.18)">
+            <span class="tag" style="align-self:center;background:linear-gradient(135deg,var(--gold),var(--orange))">🎁 SÓ AGORA · ESSA PORTA NÃO REABRE</span>
+            <h2 class="head" style="font-size:21px">Entra pro <span class="g">Clube Premia Pix</span> do Ratinho 🐭</h2>
+            <p class="sub">O Ratinho separou uma última chance pra TURBINAR as suas chances. Aperta o play 👇</p>
+            <div class="player" id="a10Player" onclick="playThanks()"><div class="ratface">🎤</div><div class="play" id="a10PlayBtn">▶</div><div class="time" id="a10Time">0:45</div><div class="seek" id="a10Seek"></div></div>
+            <p class="vslLeg" id="a10VidLeg">🎤 Aperta o play — o Ratinho tem uma oferta pra você</p>
+            <div class="banner" style="justify-content:center;background:linear-gradient(110deg,#1a1330,#3a2a08 60%,#0f0a22)">
+              <div class="bnTxt" style="text-align:center"><small>CLUBE PREMIA PIX</small><b id="clubeQtd">+10 TÍTULOS</b><span class="lg">10 chances a mais nos R$ 500 mil</span></div>
+            </div>
+            <div style="text-align:center;font-size:14px"><span style="text-decoration:line-through;color:var(--faded)" id="clubeDe">R$ 99,90</span> &nbsp;<b style="color:#7df0c2;font-size:24px" id="clubePor">R$ 29,90</b> <small style="color:var(--dim)">à vista no Pix</small></div>
+            <button class="cta green pulse" onclick="acceptClube()">SIM! Quero entrar no Clube 🍀</button>
+            <p class="skip" onclick="declineClube()">Não, obrigado — quero só os meus títulos</p>
+          </div>
+
+          <!-- grupo whatsapp: revelado após a decisão do Clube -->
+          <div class="card" id="waGroup" style="display:none;padding:16px;text-align:center;border-color:rgba(37,211,102,.4)">
+            <b style="color:#7df0c2;font-size:15px">📲 Entre no grupo oficial do sorteio!</b>
+            <p class="micro" style="margin:8px 0">A gente transmite o sorteio AO VIVO com o Ratinho. Pode ser você o ganhador!</p>
+            <button class="cta wa" onclick="alert('Abrindo o grupo do WhatsApp da Premia Pix… 📲')">Entrar no grupo 📲</button>
+            <p class="grpcount">📲 +12.847 pessoas já estão no grupo</p>
+          </div>
+          <p class="skip" onclick="replay()">Recomeçar (demo) ↺</p>
+        </div>
+      </section>
+
+      <!-- A11 PIX -->
+      <section class="screen" id="A11">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="ratinho"><div class="face">⏳</div><div class="bubble">Tô só esperando seu Pix cair! ⏳</div></div>
+        <div class="body">
+          <p class="sub">Assim que confirmar, seus Títulos entram no sorteio na hora.</p>
+          <div class="qr" id="qrCode"></div>
+          <button class="copybtn" onclick="alert('Código Pix copiado! 📋')">📋 Copiar código Pix</button>
+          <div class="timer">⏱ Pix expira em <span id="pixTimer">14:32</span></div>
+          <button class="cta green" onclick="confirmPix()">Já paguei 🔄</button>
+          <p class="micro">Status: <span id="pixStatus">⏳ aguardando… atualiza sozinho</span></p>
+        </div>
+      </section>
+
+      <!-- AB JOGO BÔNUS (pós-compra, nunca ganha) -->
+      <section class="screen" id="AB">
+        <div class="hdr"><span class="logo">Premia <b>Pix</b></span></div>
+        <div class="body">
+          <div class="lossEmoji" id="abEmoji">😅</div>
+          <h1 class="head" id="abHead" style="font-size:22px">Ihhh, passou perto!</h1>
+          <div class="lossHero"><div class="big" id="abBig">FOI POR POUCO!</div><small id="abSub">Mas seus títulos seguem valendo no sorteio dos R$ 500 mil!</small></div>
+          <div class="bonusReport" id="bonusReport"></div>
+          <p class="bonusTrust" id="bonusTrust">✅ Tudo registrado no seu nome, na hora. Cada título aqui é mais uma chance sua nos <b>R$ 500 mil</b> — sem pegadinha, pode conferir. 🤝</p>
+          <button class="cta" id="abCta" onclick="goScreen('A10')">Continuar</button>
+        </div>
+      </section>
+
+    </div>
+    <div id="toast" class="toast"><div class="av">🎉</div><div id="toastTxt"></div></div>
+  </div>
+</div>
+
+<!-- BACKOFFICE -->
+<div id="backoffice">
+  <div class="bo-side">
+    <div class="blogo">Premia <b>Pix</b> · Painel</div>
+    <a class="active" onclick="boMod('B1',this)">📊 Dashboard</a>
+    <a onclick="boMod('B2',this)">🎮 Gestão de Jogos</a>
+    <a onclick="boMod('B3',this)">🎁 Crédito & Cofre</a>
+    <a onclick="boMod('B4',this)">👥 Leads / CRM</a>
+    <a onclick="boMod('B5',this)">🎟️ Títulos & Sorteios</a>
+    <a onclick="boMod('B6',this)">💳 Pagamentos (Pix)</a>
+    <a onclick="boMod('B7',this)">⚙️ Config do Funil</a>
+  </div>
+  <div class="bo-main">
+    <div class="bo-mod active" id="B1">
+      <div class="bo-h">📊 Dashboard <span style="font-size:12px;color:var(--faded);font-weight:400">· Hoje</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Visitas</div><div class="v">12.430</div><div class="d up">+8% ▲</div></div>
+        <div class="kpi"><div class="k">Leads</div><div class="v">7.880</div><div class="d up">63% ▲</div></div>
+        <div class="kpi"><div class="k">Compras</div><div class="v">1.140</div><div class="d up">14,5%</div></div>
+        <div class="kpi"><div class="k">Receita</div><div class="v">R$ 41,9k</div><div class="d up">+12% ▲</div></div>
+        <div class="kpi"><div class="k">VSL assistida</div><div class="v">61%</div><div class="d up">até o fim ▲</div></div>
+        <div class="kpi"><div class="k">Order bump (jogos)</div><div class="v">38%</div><div class="d up">anexados ▲</div></div>
+        <div class="kpi"><div class="k">Ticket médio</div><div class="v">R$ 36,7</div><div class="d up">+ bumps ▲</div></div>
+        <div class="kpi"><div class="k">Pix pendente</div><div class="v">R$ 9,1k</div><div class="d alert">🔴 recuperar</div></div>
+      </div>
+      <div class="panel"><h4>Funil MicroVSL — conversão na hora</h4>
+        <div class="funnelrow"><span class="name">LP (MicroVSL)</span><div class="funnelbar" style="width:100%">14.800</div></div>
+        <div class="funnelrow"><span class="name">Deu play</span><div class="funnelbar" style="width:82%">12.140 · 82%</div></div>
+        <div class="funnelrow leak"><span class="name">VSL fim ◄</span><div class="funnelbar" style="width:46%">6.800 · 56% — VAZAMENTO (hook/retenção)</div></div>
+        <div class="funnelrow"><span class="name">Oferta</span><div class="funnelbar" style="width:42%">6.260 · 92%</div></div>
+        <div class="funnelrow"><span class="name">Checkout</span><div class="funnelbar" style="width:25%">3.700 · 59%</div></div>
+        <div class="funnelrow"><span class="name">Comprou</span><div class="funnelbar" style="width:14%">2.040 · 55%</div></div>
+        <div class="funnelrow"><span class="name">+ Clube (A10)</span><div class="funnelbar" style="width:5%">+680 · 33% upsell</div></div>
+      </div>
+      <div class="panel"><h4>vs. funil gamificado</h4><p class="mini">Sem gate/joguinho: chega menos lead grátis no topo, mas <b style="color:#7df0c2">oferta→checkout sobe (59% vs 47%)</b> — público mais qualificado. Captura do lead no checkout + remarketing por pixel. Order bumps (jogos) idênticos ao gamificado. Upsell do Clube só na A10.</p></div>
+    </div>
+    <div class="bo-mod" id="B2">
+      <div class="bo-h">🎮 Gestão de Jogos</div>
+      <div class="panel"><h4>Roleta · valores & força do resultado</h4>
+        <table><tr><th>Valor</th><th>Aparece</th><th>Pode sair (front)</th></tr>
+          <tr><td>R$ 5/10/15/20</td><td>Sim</td><td><span class="pill green">SIM (forçado 5–20)</span></td></tr>
+          <tr><td>R$ 25/50/100</td><td>Sim (vitrine)</td><td><span class="pill gold">Não — só visual</span></td></tr></table>
+        <p class="mini">Front (1º jogo grátis): SEMPRE ganha R$5–20. Order bump (jogo pago pós-compra): <b style="color:#ff8b8b">NUNCA ganha</b> — só emoção, pra subir ticket.</p>
+      </div>
+      <div class="panel"><h4>Comportamento & som</h4>
+        <p style="font-size:14px;color:#eee;margin-bottom:8px">1º jogo sempre ganha <span class="tog"></span></p>
+        <p style="font-size:14px;color:#eee;margin-bottom:8px">Jogo do order bump nunca ganha <span class="tog"></span></p>
+        <p style="font-size:14px;color:#eee">Música de emoção (C maior, upbeat) <span class="tog"></span></p>
+      </div>
+    </div>
+    <div class="bo-mod" id="B3">
+      <div class="bo-h">🎁 Crédito da Sorte & Cofre</div>
+      <div class="panel"><table>
+        <tr><th>Parâmetro</th><th>Valor</th></tr>
+        <tr><td>Faixa do crédito (1º jogo)</td><td><span class="pill gold">R$ 5 a R$ 20</span></td></tr>
+        <tr><td>Pagamento mínimo (piso)</td><td><span class="pill green">R$ 9,90</span></td></tr>
+        <tr><td>Sobra de crédito</td><td>→ Cofre do lead (próxima compra)</td></tr></table>
+        <p class="mini">⚠️ <b style="color:#ff8b8b">DESLIGADO neste funil</b> (MicroVSL não tem joguinho de entrada). Mantido só para teste do "crédito de boas-vindas" — ligar via <code>usarCredito:true</code> no CFG.</p>
+      </div>
+    </div>
+    <div class="bo-mod" id="B4">
+      <div class="bo-h">👥 Leads / CRM</div>
+      <div class="panel"><p style="font-size:13px;margin-bottom:12px">Filtro: <span class="pill red">Ganhou e NÃO comprou (3.060)</span> <span class="pill grey">Comprou</span> <span class="pill grey">Cofre ativo</span></p>
+        <table><tr><th>Nome</th><th>WhatsApp</th><th>Crédito</th><th>Cofre</th><th>Status</th><th>Ação</th></tr>
+          <tr><td>Maria José</td><td>(75) 9****-1234</td><td>R$ 20</td><td>R$ 10</td><td><span class="pill gold">Não comprou</span></td><td><span class="pill green">📲 Recuperar</span></td></tr>
+          <tr><td>João Batista</td><td>(81) 9****-5678</td><td>R$ 15</td><td>R$ 0</td><td><span class="pill green">Comprou</span></td><td>—</td></tr></table>
+      </div>
+    </div>
+    <div class="bo-mod" id="B5">
+      <div class="bo-h">🎟️ Títulos & Sorteios</div>
+      <div class="panel"><table><tr><th>Série</th><th>Modalidade</th><th>Vendidos</th><th>Sorteio</th><th>Status</th></tr>
+        <tr><td>#2026-21</td><td>Incentivo</td><td>1.140</td><td>Qui 28/05</td><td><span class="pill green">Aberta</span></td></tr>
+        <tr><td>#2026-20</td><td>Incentivo</td><td>8.902</td><td>Qui 21/05</td><td><span class="pill grey">Sorteada</span></td></tr></table>
+        <p class="mini">Sorteio ao vivo · integração cap-emissora</p>
+      </div>
+    </div>
+    <div class="bo-mod" id="B6">
+      <div class="bo-h">💳 Pagamentos (Pix)</div>
+      <div class="panel"><h4>Fila de Pix pendente — R$ 9,1k</h4>
+        <table><tr><th>Transação</th><th>Lead</th><th>Valor</th><th>Status</th><th>Ação</th></tr>
+          <tr><td>#TX-9921</td><td>Maria José</td><td>R$ 9,90</td><td><span class="pill gold">Pendente</span></td><td><span class="pill green">📲 Reenviar</span></td></tr>
+          <tr><td>#TX-9915</td><td>Edivaldo</td><td>R$ 54,80</td><td><span class="pill green">Pago + 2 jogos</span></td><td>—</td></tr></table>
+      </div>
+    </div>
+    <div class="bo-mod" id="B7">
+      <div class="bo-h">⚙️ Configuração do Funil</div>
+      <div class="panel"><h4>Pacotes (tela A1 · MicroVSL)</h4>
+        <table><tr><th>Pacote</th><th>Títulos</th><th>Preço</th></tr>
+          <tr><td>Início</td><td>1</td><td>R$ 19,90</td></tr><tr><td>Popular ⭐</td><td>3</td><td>R$ 39,90</td></tr><tr><td>Pé Quente</td><td>6</td><td>R$ 69,90</td></tr></table>
+        <p class="mini">Oferta liberada só após a MicroVSL (delay VTurb). Sem Crédito da Sorte (preço cheio) — flag <code>usarCredito</code> no CFG.</p>
+      </div>
+      <div class="panel"><h4>Upsell pós-compra — Clube Premia Pix (tela A10)</h4>
+        <table><tr><th>Oferta</th><th>Títulos</th><th>De</th><th>Por</th><th>Tipo</th></tr>
+          <tr><td>Clube Premia Pix</td><td>+10</td><td>R$ 99,90</td><td><span class="pill green">R$ 29,90</span></td><td><span class="pill gold">único (não recorrente)</span></td></tr></table>
+        <p class="mini">Aparece depois do Pago, antes do grupo. Aceitou → +títulos no nome → grupo. Recusou → vai pro grupo.</p>
+      </div>
+      <div class="panel"><h4>Order bumps (jogos) — iguais ao gamificado</h4>
+        <table><tr><th>Bump</th><th>Jogadas</th><th>Preço</th></tr>
+          <tr><td>3x Raspadinha</td><td>3</td><td>R$ 9,90</td></tr><tr><td>5 Roletas</td><td>5</td><td>R$ 14,90</td></tr><tr><td>3 Chutões</td><td>3</td><td>R$ 11,90</td></tr></table>
+        <p class="mini">Comprou bump → joga após o Pix (nunca ganha cash; 1 jogada premiada/pacote = +1 título) → Clube/grupo. Não comprou → vai direto pro Clube/grupo.</p>
+      </div>
+      <div class="panel"><h4>VSL (delay de oferta)</h4><p style="font-size:14px;color:#eee">Liberar botão só após o vídeo <span class="tog"></span> · duração configurável</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== CONFIG ===== */
+const CFG = {
+  minPagamento:9.90,
+  gameBumps:[
+    {key:'rasp', ico:'🪙', game:'rasp', qtd:3, preco:9.90},
+    {key:'rol',  ico:'🎡', game:'rol',  qtd:5, preco:14.90},
+    {key:'gol',  ico:'⚽', game:'gol',  qtd:3, preco:11.90},
+  ],
+  creditoOpcoes:[5,10,15,20],
+  roletaSegs:[{t:'R$5',v:5},{t:'R$10',v:10},{t:'R$15',v:15},{t:'R$20',v:20},{t:'R$250',v:250},{t:'🎟️',v:'tit'},{t:'QUASE',v:'quase'},{t:'R$500',v:500}],
+  roletaForcar:[0,1,2,3],   /* entrada entrega crédito R$5-20 (não usado no MicroVSL — só bump) */
+  roletaTitulo:5,           /* segmento do TÍTULO (o que a gente entrega de verdade) */
+  roletaQuase:6,            /* segmento FOI POR POUCO (near-miss dos jogos extras) */
+  pacotes:[
+    {nome:"1 Título", chances:1, preco:19.90},
+    {nome:"3 Títulos", chances:3, preco:39.90},
+    {nome:"6 Títulos", chances:6, preco:69.90},
+  ],
+  vslSegundos:6,                 // demo: vídeo "dura" 6s; em produção = duração real da MicroVSL
+  usarCredito:false,             // MicroVSL = preço cheio, sem Crédito da Sorte (não há joguinho de entrada). Ligue p/ crédito de boas-vindas.
+  clubePack:{titulos:10, preco:29.90, de:99.90},  // upsell único pós-compra na A10 (não recorrente)
+};
+const TOASTS=[["Maria José","Feira de Santana/BA","3 Títulos"],["João Batista","Caruaru/PE","6 Títulos"],["Sebastiana","Montes Claros/MG","3 Títulos"],["Antônio Carlos","Duque de Caxias/RJ","6 Títulos"],["Cleide","Parnaíba/PI","3 Títulos"],["Geraldo","Imperatriz/MA","6 Títulos"],["Fátima","Petrolina/PE","3 Títulos"],["Dona Lúcia","Crato/CE","6 Títulos"]];
+
+/* ===== ESTADO ===== */
+const S={nome:"",nomeFull:"",whats:"",jogo:"",pacote:1,games:{rasp:false,rol:false,gol:false},bonusQueue:[],bonusMode:false,bonusCount:{rasp:0,rol:0,gol:0},bonusUsed:{rasp:0,rol:0,gol:0},bonusWinAt:{rasp:0,rol:0,gol:0},bonusWinNow:false,extraTitulos:0,bonusHistory:[],nearMiss:0,lastBonusGame:"",credito:0,clube:false};
+
+/* ===== ÁUDIO (C maior, upbeat — base na pesquisa) ===== */
+let AC=null,musicOn=true,gameMusicInt=null,vslPadNodes=[];
+function ac(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function tone(f,d,t='sine',v=.1,w=0){ if(!musicOn)return; const c=ac(); if(!c)return; const o=c.createOscillator(),g=c.createGain(); o.type=t;o.frequency.value=f;o.connect(g);g.connect(c.destination); const s=c.currentTime+w; g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+d); o.start(s);o.stop(s+d+.05); }
+function startGameMusic(){ stopGameMusic(); if(!musicOn)return;
+  /* acordes suaves (sine) + melodia (triangle) — sem bips agudos */
+  const prog=[[261.63,329.63,392.0],[220.0,261.63,329.63],[174.61,220.0,261.63],[196.0,246.94,293.66]]; // C, Am, F, G
+  const mel=[523.25,659.25,783.99,659.25,587.33,523.25,659.25,783.99];
+  let step=0;
+  gameMusicInt=setInterval(()=>{ const bar=Math.floor(step/4)%prog.length;
+    if(step%4===0){ prog[bar].forEach(f=>tone(f,1.0,'sine',.026)); tone(prog[bar][0]/2,.45,'sine',.05); }
+    tone(mel[step%mel.length],.22,'triangle',.05); step++; },210); }
+function stopGameMusic(){ if(gameMusicInt){clearInterval(gameMusicInt);gameMusicInt=null;} }
+function playWin(){ if(!musicOn)return; const run=[523.25,587.33,659.25,783.99,880,1046.5]; run.forEach((f,i)=>tone(f,.17,'triangle',.12,i*.07)); [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,1.4,'sine',.08,.45)); }
+function playLose(){ if(!musicOn)return; [440,392,329.63].forEach((f,i)=>tone(f,.32,'sine',.09,i*.13)); }
+function startVslPad(){ stopVslPad(); if(!musicOn)return; const c=ac(); if(!c)return; [196,246.94,293.66].forEach(f=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.022,c.currentTime+1.2);o.start();vslPadNodes.push({o,g});}); }
+function stopVslPad(){ vslPadNodes.forEach(n=>{try{n.g.gain.exponentialRampToValueAtTime(.0001,ac().currentTime+.4);n.o.stop(ac().currentTime+.5);}catch(e){}}); vslPadNodes=[]; }
+function stopAllAudio(){ stopGameMusic(); stopVslPad(); if(typeof thanksInt!=='undefined'&&thanksInt){clearInterval(thanksInt);thanksInt=null;} }
+function toggleMute(){ musicOn=!musicOn; const b=document.getElementById('muteBtn'); b.textContent=musicOn?'🔊 Som':'🔇 Mudo'; b.classList.toggle('muted',!musicOn); if(!musicOn)stopAllAudio(); }
+
+/* ===== NAV ===== */
+function goScreen(id){ stopAllAudio(); stopToasts();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('screenSelect').value=id;
+  document.getElementById('screenArea').scrollTop=0;
+  if(id==='A1') renderMicroVSL();
+  if(id==='A4') resetWheel();
+  if(id==='A5') initScratch();
+  if(id==='A6') startGoal();
+  if(id==='A9') recalc();
+  if(id==='A10') renderThanks();
+  if(id==='A11'){ buildQR(); startPixTimer(); }
+  if(id==='AB') renderBonus();
+}
+function finishGame(){ goScreen('AB'); }  /* jogos só existem como bump pós-Pix → sempre tela de resultado */
+function setView(v){ stopAllAudio(); stopToasts();
+  document.getElementById('tab-cli').classList.toggle('active',v==='cli');
+  document.getElementById('tab-bo').classList.toggle('active',v==='bo');
+  document.getElementById('phoneWrap').style.display=v==='cli'?'flex':'none';
+  document.getElementById('backoffice').classList.toggle('show',v==='bo'); }
+function resetFlow(){ Object.assign(S,{nome:"",nomeFull:"",whats:"",pacote:1,games:{rasp:false,rol:false,gol:false},bonusQueue:[],bonusMode:false,bonusCount:{rasp:0,rol:0,gol:0},bonusUsed:{rasp:0,rol:0,gol:0},bonusWinAt:{rasp:0,rol:0,gol:0},bonusWinNow:false,extraTitulos:0,bonusHistory:[],nearMiss:0,lastBonusGame:"",credito:0,clube:false});
+  ['inCkName','inCkPhone','inCpf'].forEach(i=>{const e=document.getElementById(i);if(e)e.value="";});
+  ['gb-rasp','gb-rol','gb-gol'].forEach(i=>{const e=document.getElementById(i);if(e)e.classList.remove('on');});
+  document.getElementById('fbmoreWrap').style.display='none'; document.getElementById('fbmore').style.display='block'; goScreen('A1'); }
+
+function verMaisComentarios(){ document.getElementById('fbmoreWrap').style.display='flex'; document.getElementById('fbmore').style.display='none'; }
+
+/* ===== MÁSCARAS ===== */
+function maskPhone(el){ let v=el.value.replace(/\D/g,'').slice(0,11); if(v.length>6)v=`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`; else if(v.length>2)v=`(${v.slice(0,2)}) ${v.slice(2)}`; else if(v.length>0)v=`(${v}`; el.value=v; }
+function maskCPF(el){ let v=el.value.replace(/\D/g,'').slice(0,11); v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); el.value=v; }
+function clearErr(id){ document.getElementById(id).classList.remove('field-err'); if(id==='inCpf')document.getElementById('cpfErr').style.display='none'; }
+
+/* ===== HELPERS ===== */
+function drawCredit(){ return CFG.creditoOpcoes[Math.floor(Math.random()*CFG.creditoOpcoes.length)]; }
+const fmt=v=>'R$ '+v.toFixed(2).replace('.',',');
+
+/* ===== ROLETA ===== */
+let wheelBuilt=false,wheelSpun=false;
+function buildWheel(){ const w=document.getElementById('wheel'),segs=CFG.roletaSegs,cols=['#FF7A00','#FFC83D','#00B86B','#FFC83D','#FF7A00','#FFC83D','#00B86B','#FFC83D']; let st=[]; for(let i=0;i<segs.length;i++){ const c=(i===CFG.roletaTitulo)?'#16A34A':(i===CFG.roletaQuase)?'#534d6b':cols[i%cols.length]; st.push(`${c} ${i*45}deg ${(i+1)*45}deg`); } w.style.background=`conic-gradient(${st.join(',')})`;
+  w.querySelectorAll('.wlbl').forEach(e=>e.remove()); const R=90; for(let i=0;i<segs.length;i++){ const a=(i*45+22.5)*Math.PI/180,x=Math.sin(a)*R,y=-Math.cos(a)*R; const l=document.createElement('span'); l.className='wlbl'; l.textContent=segs[i].t; if(i===CFG.roletaTitulo)l.style.fontSize='18px'; if(i===CFG.roletaQuase)l.style.fontSize='9px'; l.style.left=`calc(50% + ${x}px)`; l.style.top=`calc(50% + ${y}px)`; w.appendChild(l); } wheelBuilt=true; }
+function resetWheel(){ if(!wheelBuilt)buildWheel(); const w=document.getElementById('wheel'); w.style.transition='none'; w.style.transform='rotate(0deg)'; wheelSpun=false; document.getElementById('spinBtn').disabled=false; const f=document.getElementById('rolFlash'); if(f)f.classList.remove('on'); document.getElementById('a4hi').textContent=S.bonusMode?`🎡 Roleta ${S.bonusUsed.rol} de ${S.bonusCount.rol} · gira e vê no que dá!`:'Segura o coração! Pode girar! 🎡'; }
+function spinWheel(){ if(wheelSpun)return; wheelSpun=true; document.getElementById('spinBtn').disabled=true; S.jogo='roleta'; startGameMusic();
+  let theta;
+  if(S.bonusMode){
+    if(S.bonusWinNow){ theta=CFG.roletaTitulo*45+22.5; }            /* GANHA O TÍTULO (prêmio real) */
+    else { S.nearMiss='quase'; theta=CFG.roletaQuase*45+22.5; }      /* FOI POR POUCO: para no segmento QUASE */
+  } else { const idx=CFG.roletaForcar[Math.floor(Math.random()*CFG.roletaForcar.length)]; S.credito=CFG.roletaSegs[idx].v; theta=idx*45+22.5; }
+  const rot=360*6+(360-theta),w=document.getElementById('wheel'); requestAnimationFrame(()=>{ w.style.transition='transform 3.8s cubic-bezier(.15,.66,.18,1)'; w.style.transform=`rotate(${rot}deg)`; });
+  if(S.bonusMode){
+    setTimeout(()=>{ const f=document.getElementById('rolFlash');
+      if(S.bonusWinNow){ f.textContent='🎟️ É TÍTULO!'; document.getElementById('a4hi').textContent='Olha só, saiu TÍTULO! 🎟️'; tone(660,.2,'triangle',.12); fireConfetti('A4'); }
+      else { f.textContent='FOI POR POUCO! 🍀'; document.getElementById('a4hi').textContent='Aaai! Quase o título… foi por pouco! 😩'; tone(200,.22,'square',.1); }
+      f.classList.add('on'); },3960);
+    setTimeout(finishGame,5300);
+  } else { setTimeout(finishGame,3960); } }
+
+/* ===== RASPADINHA (escolhe 1 de 8) ===== */
+let scratchDone=false;
+function setRev(cell,txt){ const r=cell.querySelector('.rev'); r.textContent=txt; r.style.fontSize=txt.startsWith('R$')?'16px':'28px'; }
+function initScratch(){ S.jogo='raspadinha'; if(!S.bonusMode)S.credito=drawCredit(); scratchDone=false; startGameMusic();
+  document.getElementById('a5hi').textContent=S.bonusMode?`🪙 Raspadinha ${S.bonusUsed.rasp} de ${S.bonusCount.rasp} · raspa uma!`:'Escolhe uma e RASPA! 👆';
+  document.getElementById('scratchMicro').textContent='👆 Raspa uma pra revelar';
+  const grid=document.getElementById('scratchGrid'); grid.innerHTML='';
+  for(let i=0;i<8;i++){ const cell=document.createElement('button'); cell.className='scratchCell'; cell.innerHTML='<span class="rev"></span><span class="cov">RASPE</span>'; cell.onclick=()=>revealCell(cell); grid.appendChild(cell); } }
+function revealCell(cell){ if(scratchDone)return; scratchDone=true;
+  const win = S.bonusMode ? S.bonusWinNow : true;   /* jogo de entrada SEMPRE ganha o crédito (até R$ 20) */
+  const wonTxt = !S.bonusMode ? ('R$'+S.credito) : (S.bonusWinNow?'🎟️':'😕');
+  setRev(cell,wonTxt); cell.classList.add('open', win?'win':'lose');
+  tone(win?660:200,.22, win?'triangle':'square',.1);
+  document.getElementById('scratchMicro').textContent= win?'Achou! 🎉 Olha os prêmios que rolam aqui 👀':'Olha os prêmios que dá pra ganhar aqui 👀';
+  /* VITRINE: revela as outras com os prêmios grandes + TÍTULO (o que a gente entrega de verdade) */
+  const vit=['R$500','R$400','R$250','R$150','🎟️','R$20','😕'].sort(()=>Math.random()-.5); let k=0;
+  setTimeout(()=>{ document.querySelectorAll('#scratchGrid .scratchCell').forEach(c=>{ if(c===cell)return; setRev(c,vit[k++]); c.classList.add('open','lose'); }); tone(523,.14,'sine',.05); },480);
+  setTimeout(finishGame,4800); /* ~5s pra ver os prêmios */ }
+
+/* ===== A6 CHUTÃO DA COPA ===== */
+let golShot=false, golBuilt=false;
+const GOL_X=[-99,-33,33,99,-99,-33,33,99];        /* 4 colunas × 2 linhas = 8 alvos (ocupam o gol todo) */
+const GOL_BALLY=[-177,-177,-177,-177,-109,-109,-109,-109];
+const GOL_TOP=[52,52,52,52,120,120,120,120];
+function buildGoalTargets(){ if(golBuilt)return; const f=document.getElementById('golField'),ball=document.getElementById('golBall'); for(let i=0;i<8;i++){ const b=document.createElement('button'); b.className='golTarget'; b.textContent='◎'; b.style.left=`calc(50% + ${GOL_X[i]}px)`; b.style.top=GOL_TOP[i]+'px'; b.onclick=()=>shootGoal(i); f.insertBefore(b,ball); } golBuilt=true; }
+function golKeeperTo(i){ return `translate(calc(-50% + ${GOL_X[i]}px),calc(-50% + ${GOL_TOP[i]-97}px))`; }
+function startGoal(){ S.jogo='gol'; golShot=false; buildGoalTargets(); if(!S.bonusMode)S.credito=drawCredit(); startGameMusic();
+  const ball=document.getElementById('golBall'),keeper=document.getElementById('golKeeper'),flash=document.getElementById('golFlash');
+  document.getElementById('golField').classList.remove('shot');
+  document.querySelectorAll('#golField .golTarget').forEach(t=>{ t.className='golTarget'; t.textContent='◎'; });
+  ball.style.transition='none'; ball.style.transform='translateX(-50%)'; ball.style.opacity='1';
+  keeper.style.transition='none'; keeper.style.transform='translate(-50%,-50%)';
+  flash.classList.remove('on'); flash.textContent='GOOOL! 🎉';
+  document.getElementById('golHi').textContent=S.bonusMode?`⚽ Chutão ${S.bonusUsed.gol} de ${S.bonusCount.gol} · escolhe onde chutar!`:'Escolhe ONDE chutar e MANDA pro gol! ⚽';
+  document.getElementById('golHintTxt').textContent='👆 Toca num dos 8 cantos pra chutar';
+  requestAnimationFrame(()=>{ ball.style.transition=''; keeper.style.transition=''; }); }
+function shootGoal(zone){ if(golShot)return; golShot=true;
+  const ball=document.getElementById('golBall'),keeper=document.getElementById('golKeeper'),flash=document.getElementById('golFlash');
+  document.getElementById('golField').classList.add('shot');
+  const defendeu = S.bonusMode && !S.bonusWinNow; /* nos jogos extras só ganha na jogada premiada; nas outras o goleiro defende */
+  if(defendeu){ /* goleiro vai no MESMO ponto e pega → defesa */
+    keeper.style.transform=golKeeperTo(zone);
+    ball.style.transform=`translate(calc(-50% + ${GOL_X[zone]}px),${GOL_BALLY[zone]}px) scale(.55) rotate(420deg)`;
+  } else { /* goleiro vai pro ponto ERRADO → gol */
+    const outros=[0,1,2,3,4,5,6,7].filter(z=>z!==zone); const kz=outros[Math.floor(Math.random()*outros.length)];
+    keeper.style.transform=golKeeperTo(kz);
+    ball.style.transform=`translate(calc(-50% + ${GOL_X[zone]}px),${GOL_BALLY[zone]}px) scale(.5) rotate(560deg)`;
+  }
+  tone(170,.12,'sawtooth',.13);
+  document.getElementById('golHi').textContent= defendeu?'Ihhh, o goleiro foi junto! 👀':'Mandou bem! 👀';
+  document.getElementById('golHintTxt').textContent='';
+  const tit=S.bonusMode&&S.bonusWinNow;          /* gol no bônus = acertou o TÍTULO */
+  setTimeout(()=>{ flash.classList.add('on');
+    if(defendeu){ tone(150,.25,'square',.1); flash.textContent='DEFENDEU! 🧤'; document.getElementById('golHi').textContent='O goleirão pegou! 🧤'; }
+    else { tone(660,.2,'triangle',.12); flash.textContent= tit?'🎟️ É TÍTULO!':'GOOOL! 🎉'; document.getElementById('golHi').textContent= tit?'GOOOL! Acertou o TÍTULO! 🎟️':'GOOOL! 🥅🎉'; fireConfetti('A6'); } },620);
+  /* revela os prêmios em cada canto (vitrine) — o canto que a bola foi mostra o que você fez (no bônus, o TÍTULO) */
+  const wonTxt = !S.bonusMode ? ('R$'+S.credito) : '🎟️';
+  setTimeout(()=>{ flash.classList.remove('on'); ball.style.opacity='0';
+    const vit=['R$500','R$400','R$250','R$150','🎟️','R$20','😕'].sort(()=>Math.random()-.5); let k=0;
+    document.querySelectorAll('#golField .golTarget').forEach((t,i)=>{
+      if(i===zone){ if(defendeu){ t.textContent='🧤'; t.classList.add('revealed'); } else { t.textContent=wonTxt; t.classList.add('revealed','won'); } }
+      else { const p=vit[k++]; t.textContent=p; t.classList.add('revealed'); if(p!=='R$20'&&p!=='😕')t.classList.add('big'); }
+    });
+    document.getElementById('golHi').textContent= defendeu?'Foi por pouco! Olha os prêmios que dava… 👀':'Olha os prêmios que dá pra pegar aqui! 👀';
+    document.getElementById('golHintTxt').textContent=''; },1700);
+  setTimeout(finishGame,5000); /* ~5s pra ver os prêmios, igual raspadinha */ }
+
+/* ===== A1 (MicroVSL + oferta com delay VTurb) ===== */
+function renderMicroVSL(){
+  document.getElementById('offerBlock').style.display='none';
+  document.getElementById('lockBox').style.display='block';
+  for(let k=0;k<3;k++)document.getElementById('pkg'+k).classList.toggle('sel',k===S.pacote);
+  for(let k=0;k<3;k++)document.getElementById('pkgpr'+k).textContent=fmt(CFG.pacotes[k].preco);
+  resetVSL(); }
+let vslInt=null;
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const VSL_DUR=90; /* MicroVSL ~90s (só visual; em produção = duração real do vídeo) */
+function resetVSL(){ stopVslPad(); if(vslInt){clearInterval(vslInt);vslInt=null;} document.getElementById('vslSeek').style.width='0%'; document.getElementById('vslTime').textContent=mmss(VSL_DUR); document.getElementById('vslPlayBtn').style.display='flex'; document.getElementById('vslMicro').textContent='🎤 Aperta o play — o Ratinho fala com você'; }
+function playVSL(){ if(vslInt)return; startVslPad(); tone(659.25,.3,'sine',.08); document.getElementById('vslPlayBtn').style.display='none'; document.getElementById('vslMicro').textContent='🎬 Ratinho falando…';
+  let t=0,dur=CFG.vslSegundos; vslInt=setInterval(()=>{ t+=.1; document.getElementById('vslSeek').style.width=Math.min(t/dur*100,100)+'%'; const sec=Math.max(0,Math.round(VSL_DUR-(t/dur*VSL_DUR))); document.getElementById('vslTime').textContent=mmss(sec); if(t>=dur){ clearInterval(vslInt); vslInt=null; stopVslPad(); revealOffer(); } },100); }
+function revealOffer(){ document.getElementById('lockBox').style.display='none'; document.getElementById('offerBlock').style.display='flex'; document.getElementById('vslMicro').textContent='✅ Liberado! Escolhe seus títulos 👇'; startToasts(); tone(880,.4,'triangle',.1); document.getElementById('offerBlock').scrollIntoView({behavior:'smooth',block:'start'}); }
+/* ===== A10 vídeo de agradecimento ===== */
+let thanksInt;
+const CLUBE_DUR=45; /* vídeo do Clube ~45s (só visual) */
+function resetThanks(){ if(thanksInt){clearInterval(thanksInt);thanksInt=null;} const s=document.getElementById('a10Seek'); if(s)s.style.width='0%'; const b=document.getElementById('a10PlayBtn'); if(b){b.style.display='flex';b.textContent='▶';} const t=document.getElementById('a10Time'); if(t)t.textContent=mmss(CLUBE_DUR); const l=document.getElementById('a10VidLeg'); if(l)l.textContent='🎤 Aperta o play — o Ratinho tem uma oferta pra você'; }
+function playThanks(){ if(thanksInt)return; startVslPad(); tone(659.25,.3,'sine',.08); document.getElementById('a10PlayBtn').style.display='none'; document.getElementById('a10VidLeg').textContent='🎬 Ratinho falando…';
+  let t=0,dur=4; thanksInt=setInterval(()=>{ t+=.1; document.getElementById('a10Seek').style.width=Math.min(t/dur*100,100)+'%'; const sec=Math.max(0,Math.round(CLUBE_DUR-(t/dur*CLUBE_DUR))); document.getElementById('a10Time').textContent=mmss(sec); if(t>=dur){ clearInterval(thanksInt); thanksInt=null; stopVslPad(); const b=document.getElementById('a10PlayBtn'); b.style.display='flex'; b.textContent='↺'; document.getElementById('a10VidLeg').textContent='✅ Viu? Aproveita o Clube aí embaixo 👇'; } },100); }
+function setPackage(i){ S.pacote=i; for(let k=0;k<3;k++)document.getElementById('pkg'+k).classList.toggle('sel',k===i); tone(660,.12,'triangle',.07); }
+
+/* ===== A9 CHECKOUT ===== */
+function toggleGameBump(key){ S.games[key]=!S.games[key]; document.getElementById('gb-'+key).classList.toggle('on',S.games[key]); recalc(); }
+function recalc(){ const p=CFG.pacotes[S.pacote],credito=(CFG.usarCredito?(S.credito||0):0); const maxDesc=Math.max(0,p.preco-CFG.minPagamento); const desconto=Math.min(credito,maxDesc); const sobra=Math.max(0,credito-desconto);
+  let extras=0; CFG.gameBumps.forEach(b=>{ if(S.games[b.key])extras+=b.preco; }); const total=p.preco-desconto+extras;
+  document.getElementById('ckHeadPkg').textContent='Garantir: '+p.nome; document.getElementById('sumPkgName').textContent=p.nome; document.getElementById('sumPkgPrice').textContent=fmt(p.preco);
+  const dl=document.getElementById('descLine'); if(desconto>0){dl.style.display='flex';document.getElementById('descVal').textContent='− '+fmt(desconto);}else dl.style.display='none';
+  const bl=document.getElementById('bumpLine'); if(extras>0){bl.style.display='flex';document.getElementById('bumpVal').textContent=fmt(extras);}else bl.style.display='none';
+  document.getElementById('totalVal').textContent=fmt(total);
+  const cf=document.getElementById('cofreNote'); if(sobra>0){cf.style.display='block';document.getElementById('cofreVal').textContent=fmt(sobra);}else cf.style.display='none'; }
+function pay(){ const cpf=document.getElementById('inCpf').value.replace(/\D/g,''); if(cpf.length!==11){document.getElementById('inCpf').classList.add('field-err');document.getElementById('cpfErr').style.display='block';return;}
+  const nm=document.getElementById('inCkName').value.trim(); if(nm){S.nomeFull=nm;S.nome=nm.split(' ')[0];}  /* captura do lead acontece aqui (sem gate no topo) */
+  S.whats=document.getElementById('inCkPhone').value.replace(/\D/g,'');
+  S.bonusQueue=[]; S.bonusCount={rasp:0,rol:0,gol:0}; S.bonusUsed={rasp:0,rol:0,gol:0}; S.bonusWinAt={rasp:0,rol:0,gol:0}; S.extraTitulos=0; S.bonusHistory=[];
+  CFG.gameBumps.forEach(b=>{ if(S.games[b.key]){ S.bonusCount[b.game]=b.qtd; S.bonusWinAt[b.game]=1+Math.floor(Math.random()*b.qtd); /* 1 jogada premiada por pacote */ for(let i=0;i<b.qtd;i++)S.bonusQueue.push(b.game); } }); goScreen('A11'); }
+
+/* ===== A11 PIX ===== */
+let pixInt;
+function buildQR(){ const q=document.getElementById('qrCode'); q.innerHTML=''; for(let i=0;i<441;i++){const c=document.createElement('i');if(Math.random()>.5)c.className='b';q.appendChild(c);} }
+function startPixTimer(){ clearInterval(pixInt); let t=872; const el=document.getElementById('pixTimer'); pixInt=setInterval(()=>{t--;if(t<0){clearInterval(pixInt);return;}el.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;},1000); }
+function confirmPix(){ document.getElementById('pixStatus').innerHTML='✅ Pagamento confirmado!'; clearInterval(pixInt); tone(880,.3,'triangle',.1); setTimeout(()=>{ if(S.bonusQueue.length>0){ S.bonusMode=true; playNextBonus(); } else goScreen('A10'); },800); }
+
+/* ===== JOGO BÔNUS (nunca ganha — só emoção) ===== */
+function playNextBonus(){ const g=S.bonusQueue.shift(); if(!g){ S.bonusMode=false; goScreen('A10'); return; } S.bonusUsed[g]++; S.lastBonusGame=g; S.bonusWinNow=(S.bonusUsed[g]===S.bonusWinAt[g]); if(S.bonusWinNow)S.extraTitulos++; S.bonusHistory.push({game:g,n:S.bonusUsed[g],win:S.bonusWinNow}); if(g==='rasp')goScreen('A5'); else if(g==='gol')goScreen('A6'); else goScreen('A4'); }
+const LOSS_BIG=['FOI POR POUCO!','PASSOU PERTO! 🍀','QUASE LÁ!','TÁ CHEGANDO! 🔥','POR UM TRIZ!','SEGUE FIRME! 💪'];
+const LOSS_EMOJI=['😅','😬','🍀','💪','🙏','😮‍💨'];
+const LOSS_SUB=[
+  'Mas seus títulos seguem valendo no sorteio dos <b>R$ 500 mil</b>! 🍀',
+  'Calma que a sorte tá rondando — e seus títulos continuam na disputa.',
+  'Cada jogada é só pra emoção; o que vale mesmo são seus títulos, e eles tão garantidos! 💪',
+  'Não foi agora, mas tá tudo registrado no seu nome e concorrendo pra você.',
+  'A sua hora chega — seus títulos não saem da disputa dos <b>R$ 500 mil</b>! 🙏'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function renderBonusReport(){ const el=document.getElementById('bonusReport'); if(!el)return;
+  if(!S.bonusHistory.length){ el.innerHTML=''; return; }
+  const rows=S.bonusHistory.map(h=>{ const ico=h.game==='rasp'?'🪙':h.game==='gol'?'⚽':'🎡'; const nm=h.game==='rasp'?'Raspadinha':h.game==='gol'?'Chutão':'Roleta';
+    const res=h.win?'<span class="res win">🎟️ +1 Título</span>':'<span class="res miss">Não foi</span>';
+    return `<div class="brRow"><span>${ico} ${nm} #${h.n}</span>${res}</div>`; }).join('');
+  const base=CFG.pacotes[S.pacote].chances, total=base+S.extraTitulos;
+  el.innerHTML=`<div class="brHead">📋 Suas jogadas</div>${rows}`
+    +`<div class="brRow" style="border-top:2px solid rgba(255,200,61,.28);margin-top:2px"><span>🛒 Títulos comprados</span><span class="res">${base}</span></div>`
+    +`<div class="brRow"><span>🎟️ Ganhos jogando</span><span class="res win">+${S.extraTitulos}</span></div>`
+    +`<div class="brTot"><span>TOTAL CONCORRENDO 🎟️</span><b>${total}</b></div>`; }
+function renderBonus(){ const nome=S.nome||'amigo(a)'; const restam=S.bonusQueue.length, cta=document.getElementById('abCta');
+  const cont=restam>0?`Você ainda tem ${restam} jogada(s). `:'';
+  if(S.bonusWinNow){ /* JOGADA PREMIADA: +1 título pra concorrer */
+    playWin(); fireConfetti('AB');
+    document.getElementById('abEmoji').textContent='🎟️';
+    document.getElementById('abHead').textContent=`PARABÉNS, ${nome}! 🎉`;
+    document.getElementById('abBig').textContent='+1 TÍTULO! 🎟️';
+    document.getElementById('abSub').textContent=`Você acaba de aumentar a sua sorte com mais um título para concorrer! ${cont}🍀`;
+  } else { /* NÃO GANHOU: copy variada por jogo */
+    playLose();
+    let head;
+    if(S.lastBonusGame==='gol') head=`Ihhh, ${nome}! O goleirão foi junto e defendeu! 🧤`;
+    else if(S.lastBonusGame==='rol'&&S.nearMiss) head=`Ihhh, ${nome}! Faltou um dedinho pros R$ ${S.nearMiss}! 😩`;
+    else if(S.lastBonusGame==='rasp') head=`Ihhh, ${nome}! Raspou tudo e não veio dessa vez. 😅`;
+    else head=`Ihhh, ${nome}! ${rnd(LOSS_BIG)}`;
+    document.getElementById('abEmoji').textContent=S.lastBonusGame==='gol'?'🧤':rnd(LOSS_EMOJI);
+    document.getElementById('abHead').textContent=head;
+    document.getElementById('abBig').textContent=rnd(LOSS_BIG);
+    document.getElementById('abSub').innerHTML=`${cont}${rnd(LOSS_SUB)}`;
+  }
+  renderBonusReport();
+  if(restam>0){ cta.textContent='Jogar de novo 🎮'; cta.className='cta'; cta.onclick=playNextBonus; }
+  else { cta.textContent='Receber meus títulos 🎟️'; cta.className='cta'; cta.onclick=function(){S.bonusMode=false;goScreen('A10');}; } }
+
+/* ===== A10 ===== */
+function renderThanks(){ playWin(); fireConfetti('A10'); resetThanks(); S.clube=false;
+  const base=CFG.pacotes[S.pacote].chances, extra=S.extraTitulos||0, ch=base+extra;
+  document.getElementById('a10hi').textContent=`PRONTO, ${S.nome||'amigo(a)'}! TÁ CONCORRENDO! 🎉`;
+  document.getElementById('a10sub').innerHTML=`Seus <b style="color:#fff">${ch} ${ch===1?'Título':'Títulos'} de Capitalização</b> ${ch===1?'está garantido':'estão garantidos'}!${extra>0?` <span style="color:var(--gold)">(${base} + ${extra} que você ganhou jogando! 🎟️)</span>`:''}`;
+  document.getElementById('luckyNum').textContent=String(Math.floor(Math.random()*1000)).padStart(3,'0')+' . '+String(Math.floor(Math.random()*10000)).padStart(4,'0');
+  /* oferta do Clube (upsell único) */
+  const cp=CFG.clubePack; document.getElementById('clubeQtd').textContent='+'+cp.titulos+' TÍTULOS'; document.getElementById('clubeDe').textContent=fmt(cp.de); document.getElementById('clubePor').textContent=fmt(cp.preco);
+  document.getElementById('clubeBox').style.display='flex'; document.getElementById('waGroup').style.display='none'; }
+function acceptClube(){ if(S.clube)return; S.clube=true; const cp=CFG.clubePack;
+  playWin(); fireConfetti('A10'); tone(880,.4,'triangle',.1);
+  const base=CFG.pacotes[S.pacote].chances, total=base+(S.extraTitulos||0)+cp.titulos;
+  document.getElementById('a10sub').innerHTML=`Agora são <b style="color:var(--gold)">${total} Títulos</b> concorrendo no seu nome! 🎟️ <span style="color:#7df0c2">Bem-vindo ao Clube Premia Pix! 🐭</span>`;
+  document.getElementById('clubeBox').style.display='none';
+  alert(`🎉 Bem-vindo ao Clube Premia Pix!\n+${cp.titulos} títulos garantidos no seu nome por ${fmt(cp.preco)}.`);
+  revealWA(); }
+function declineClube(){ document.getElementById('clubeBox').style.display='none'; revealWA(); }
+function revealWA(){ const w=document.getElementById('waGroup'); w.style.display='block'; w.scrollIntoView({behavior:'smooth',block:'center'}); }
+function replay(){ S.credito=0; S.bonusMode=false; resetFlow(); }
+
+/* ===== CONFETE / TOAST / BO ===== */
+function fireConfetti(target){ const area=document.getElementById(target||'A7'),cores=['#FFC83D','#FF7A00','#fff','#00B86B']; for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=cores[i%4];c.style.animationDuration=(2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.6)+'s';area.appendChild(c);setTimeout(()=>c.remove(),4300);} }
+let toastInt;
+function startToasts(){ stopToasts(); setTimeout(showToast,1000); toastInt=setInterval(showToast,4800); }
+function stopToasts(){ clearInterval(toastInt); document.getElementById('toast').classList.remove('show'); }
+function showToast(){ const t=document.getElementById('toast'),[n,c,p]=TOASTS[Math.floor(Math.random()*TOASTS.length)]; document.getElementById('toastTxt').innerHTML=`<b>${n}</b>, de ${c}<small>acabou de garantir ${p} 🎉</small>`; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3600); }
+function boMod(id,el){ document.querySelectorAll('.bo-mod').forEach(m=>m.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.bo-side a').forEach(a=>a.classList.remove('active')); el.classList.add('active'); }
+</script>
+</body>
+</html>
