@@ -275,7 +275,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;color:var(--dim)}th,td{
 
 <div id="protobar">
   <strong>🎬 Premia Pix</strong>
-  <div class="seg"><button id="tab-cli" class="active" onclick="setView('cli')">📱 Cliente</button><button id="tab-bo" onclick="setView('bo')">🖥️ Backoffice</button></div>
+  <a class="pbtn" href="admin/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">🖥️ Backoffice</a>
   <label style="font-size:12px">Tela:
     <select id="screenSelect" onchange="goScreen(this.value)">
       <option value="A1">A1 · LP de entrada</option>
@@ -336,7 +336,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;color:var(--dim)}th,td{
           <input class="input" id="inName" placeholder="👤 Como você quer ser chamado?" oninput="clearErr('inName')">
           <input class="input" id="inWhats" placeholder="📱 (DDD) 9 0000-0000" inputmode="numeric" oninput="maskPhone(this);clearErr('inWhats')">
           <p class="errmsg" id="whatsErr" style="color:#ff8b8b">Esse número parece inválido, confere?</p>
-          <label class="chk"><input type="checkbox" id="optin" checked> Quero receber meu prêmio e o sorteio no WhatsApp</label>
+          <label class="chk"><input type="checkbox" id="optin" checked> <span id="a2optinTxt">Quero receber meu prêmio e o sorteio no WhatsApp</span></label>
           <button class="cta" onclick="submitGate()">Liberar agora ▶️</button>
           <p class="micro">🔒 Seus dados ficam seguros. A gente usa só pra te avisar do seu prêmio.</p>
         </div>
@@ -406,7 +406,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;color:var(--dim)}th,td{
           <p class="vslLeg" id="vslMicro">🎤 Aperta o play — o Ratinho fala com você</p>
 
           <!-- OFERTA: só libera depois do vídeo -->
-          <div class="locked" id="lockBox">🔒 Assista o vídeo até o fim pra liberar seus títulos <span class="skip" onclick="revealOffer()">(pular · demo)</span></div>
+          <div class="locked" id="lockBox"><span id="a7lockTxt">🔒 Assista o vídeo até o fim pra liberar seus títulos</span> <span class="skip" onclick="revealOffer()">(pular · demo)</span></div>
           <div id="offerBlock" style="display:none;flex-direction:column;gap:14px">
             <div class="banner" style="justify-content:center"><div class="bnTxt" style="text-align:center"><small>CONCORRA A</small><b>R$ 500 MIL</b><span class="lg">PREMIA PIX</span></div></div>
             <div class="creditBanner" id="a8credit">🎁 Seu Crédito de R$ 15,00 será aplicado no final!</div>
@@ -443,7 +443,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;color:var(--dim)}th,td{
             <div class="ckHead"><b id="ckHeadPkg">Garantir meus Títulos</b><div class="sec">🔒 Só por Pix · cai na hora</div></div>
             <div class="ckBody">
               <div class="ckBanner">⏰ Sua reserva expira em 09:58</div>
-              <div class="ckSec"><h3><span class="n">1</span>Seus dados</h3>
+              <div class="ckSec"><h3><span class="n">1</span><span id="a9secDadosTxt">Seus dados</span></h3>
                 <input class="ckInput" id="inCkName" placeholder="Seu nome completo">
                 <input class="ckInput" id="inCkPhone" placeholder="(DDD) 9 0000-0000" inputmode="numeric" oninput="maskPhone(this)">
                 <input class="ckInput" id="inCpf" placeholder="Seu CPF" inputmode="numeric" oninput="maskCPF(this);clearErr('inCpf')">
@@ -523,138 +523,140 @@ table{width:100%;border-collapse:collapse;font-size:13px;color:var(--dim)}th,td{
   </div>
 </div>
 
-<!-- BACKOFFICE -->
-<div id="backoffice">
-  <div class="bo-side">
-    <div class="blogo">Premia <b>Pix</b> · Painel</div>
-    <a class="active" onclick="boMod('B1',this)">📊 Dashboard</a>
-    <a onclick="boMod('B2',this)">🎮 Gestão de Jogos</a>
-    <a onclick="boMod('B3',this)">🎁 Crédito & Cofre</a>
-    <a onclick="boMod('B4',this)">👥 Leads / CRM</a>
-    <a onclick="boMod('B5',this)">🎟️ Títulos & Sorteios</a>
-    <a onclick="boMod('B6',this)">💳 Pagamentos (Pix)</a>
-    <a onclick="boMod('B7',this)">⚙️ Config do Funil</a>
-  </div>
-  <div class="bo-main">
-    <div class="bo-mod active" id="B1">
-      <div class="bo-h">📊 Dashboard <span style="font-size:12px;color:var(--faded);font-weight:400">· Hoje</span></div>
-      <div class="kpis">
-        <div class="kpi"><div class="k">Visitas</div><div class="v">12.430</div><div class="d up">+8% ▲</div></div>
-        <div class="kpi"><div class="k">Leads</div><div class="v">7.880</div><div class="d up">63% ▲</div></div>
-        <div class="kpi"><div class="k">Compras</div><div class="v">1.140</div><div class="d up">14,5%</div></div>
-        <div class="kpi"><div class="k">Receita</div><div class="v">R$ 41,9k</div><div class="d up">+12% ▲</div></div>
-        <div class="kpi"><div class="k">VSL assistida</div><div class="v">61%</div><div class="d up">até o fim ▲</div></div>
-        <div class="kpi"><div class="k">Order bump (jogos)</div><div class="v">38%</div><div class="d up">anexados ▲</div></div>
-        <div class="kpi"><div class="k">Ticket médio</div><div class="v">R$ 36,7</div><div class="d up">+ bumps ▲</div></div>
-        <div class="kpi"><div class="k">Pix pendente</div><div class="v">R$ 9,1k</div><div class="d alert">🔴 recuperar</div></div>
-      </div>
-      <div class="panel"><h4>Funil de conversão na hora</h4>
-        <div class="funnelrow"><span class="name">LP</span><div class="funnelbar" style="width:100%">12.430</div></div>
-        <div class="funnelrow"><span class="name">Gate</span><div class="funnelbar" style="width:72%">8.900 · 72%</div></div>
-        <div class="funnelrow"><span class="name">Jogou</span><div class="funnelbar" style="width:64%">7.880 · 88%</div></div>
-        <div class="funnelrow"><span class="name">VSL fim</span><div class="funnelbar" style="width:39%">4.810 · 61%</div></div>
-        <div class="funnelrow leak"><span class="name">Oferta ◄</span><div class="funnelbar" style="width:34%">4.200 · 87% — VAZAMENTO</div></div>
-        <div class="funnelrow"><span class="name">Checkout</span><div class="funnelbar" style="width:16%">1.980 · 47%</div></div>
-        <div class="funnelrow"><span class="name">Comprou</span><div class="funnelbar" style="width:9%">1.140 · 58%</div></div>
-      </div>
-      <div class="panel"><h4>Distribuição por jogo</h4><div class="dist"><span>🪙 Raspadinha 55%</span><span>🎡 Roleta 25%</span><span>⚽ Chutão 20%</span></div></div>
-    </div>
-    <div class="bo-mod" id="B2">
-      <div class="bo-h">🎮 Gestão de Jogos</div>
-      <div class="panel"><h4>Roleta · valores & força do resultado</h4>
-        <table><tr><th>Valor</th><th>Aparece</th><th>Pode sair (front)</th></tr>
-          <tr><td>R$ 5/10/15/20</td><td>Sim</td><td><span class="pill green">SIM (forçado 5–20)</span></td></tr>
-          <tr><td>R$ 25/50/100</td><td>Sim (vitrine)</td><td><span class="pill gold">Não — só visual</span></td></tr></table>
-        <p class="mini">Front (1º jogo grátis): SEMPRE ganha R$5–20. Order bump (jogo pago pós-compra): <b style="color:#ff8b8b">NUNCA ganha</b> — só emoção, pra subir ticket.</p>
-      </div>
-      <div class="panel"><h4>Comportamento & som</h4>
-        <p style="font-size:14px;color:#eee;margin-bottom:8px">1º jogo sempre ganha <span class="tog"></span></p>
-        <p style="font-size:14px;color:#eee;margin-bottom:8px">Jogo do order bump nunca ganha <span class="tog"></span></p>
-        <p style="font-size:14px;color:#eee">Música de emoção (C maior, upbeat) <span class="tog"></span></p>
-      </div>
-    </div>
-    <div class="bo-mod" id="B3">
-      <div class="bo-h">🎁 Crédito da Sorte & Cofre</div>
-      <div class="panel"><table>
-        <tr><th>Parâmetro</th><th>Valor</th></tr>
-        <tr><td>Faixa do crédito (1º jogo)</td><td><span class="pill gold">R$ 5 a R$ 20</span></td></tr>
-        <tr><td>Pagamento mínimo (piso)</td><td><span class="pill green">R$ 9,90</span></td></tr>
-        <tr><td>Sobra de crédito</td><td>→ Cofre do lead (próxima compra)</td></tr></table>
-        <p class="mini">Garante receita + dá motivo pra voltar.</p>
-      </div>
-    </div>
-    <div class="bo-mod" id="B4">
-      <div class="bo-h">👥 Leads / CRM</div>
-      <div class="panel"><p style="font-size:13px;margin-bottom:12px">Filtro: <span class="pill red">Ganhou e NÃO comprou (3.060)</span> <span class="pill grey">Comprou</span> <span class="pill grey">Cofre ativo</span></p>
-        <table><tr><th>Nome</th><th>WhatsApp</th><th>Crédito</th><th>Cofre</th><th>Status</th><th>Ação</th></tr>
-          <tr><td>Maria José</td><td>(75) 9****-1234</td><td>R$ 20</td><td>R$ 10</td><td><span class="pill gold">Não comprou</span></td><td><span class="pill green">📲 Recuperar</span></td></tr>
-          <tr><td>João Batista</td><td>(81) 9****-5678</td><td>R$ 15</td><td>R$ 0</td><td><span class="pill green">Comprou</span></td><td>—</td></tr></table>
-      </div>
-    </div>
-    <div class="bo-mod" id="B5">
-      <div class="bo-h">🎟️ Títulos & Sorteios</div>
-      <div class="panel"><table><tr><th>Série</th><th>Modalidade</th><th>Vendidos</th><th>Sorteio</th><th>Status</th></tr>
-        <tr><td>#2026-21</td><td>Incentivo</td><td>1.140</td><td>Qui 28/05</td><td><span class="pill green">Aberta</span></td></tr>
-        <tr><td>#2026-20</td><td>Incentivo</td><td>8.902</td><td>Qui 21/05</td><td><span class="pill grey">Sorteada</span></td></tr></table>
-        <p class="mini">Sorteio ao vivo · integração cap-emissora</p>
-      </div>
-    </div>
-    <div class="bo-mod" id="B6">
-      <div class="bo-h">💳 Pagamentos (Pix)</div>
-      <div class="panel"><h4>Fila de Pix pendente — R$ 9,1k</h4>
-        <table><tr><th>Transação</th><th>Lead</th><th>Valor</th><th>Status</th><th>Ação</th></tr>
-          <tr><td>#TX-9921</td><td>Maria José</td><td>R$ 9,90</td><td><span class="pill gold">Pendente</span></td><td><span class="pill green">📲 Reenviar</span></td></tr>
-          <tr><td>#TX-9915</td><td>Edivaldo</td><td>R$ 54,80</td><td><span class="pill green">Pago + 2 jogos</span></td><td>—</td></tr></table>
-      </div>
-    </div>
-    <div class="bo-mod" id="B7">
-      <div class="bo-h">⚙️ Configuração do Funil</div>
-      <div class="panel"><h4>🎯 Prêmio liberado na entrada (raspadinha / chutão / roleta)</h4>
-        <p style="font-size:13px;color:#dcdce8;margin-bottom:10px">Define o que o 1º jogo grátis ENTREGA. Os valores grandes (R$200/400/500) são só vitrine. Crédito de R$10 abate na compra; o título concorre no sorteio (e só vale se comprar títulos).</p>
-        <div style="display:flex;gap:8px">
-          <button class="pbtn active" id="peCred" onclick="setPremioEntrada('credito')">💰 R$ 10 (abate na compra)</button>
-          <button class="pbtn" id="peTit" onclick="setPremioEntrada('titulo')">🎟️ 1 Título (sorteio)</button>
-        </div>
-      </div>
-      <div class="panel"><h4>Pacotes (tela A7)</h4>
-        <table><tr><th>Pacote</th><th>Títulos</th><th>Preço</th></tr>
-          <tr><td>Início</td><td>1</td><td>R$ 19,90</td></tr><tr><td>Popular ⭐</td><td>3</td><td>R$ 39,90</td></tr><tr><td>Pé Quente</td><td>6</td><td>R$ 69,90</td></tr></table>
-      </div>
-      <div class="panel"><h4>Order bumps (jogos do upsell)</h4>
-        <table><tr><th>Bump</th><th>Jogadas</th><th>Títulos</th><th>Preço</th></tr>
-          <tr><td>3x Raspadinha</td><td>3</td><td>1</td><td>R$ 9,90</td></tr><tr><td>5 Roletas</td><td>5</td><td>2</td><td>R$ 14,90</td></tr><tr><td>3 Chutões da Copa</td><td>3</td><td>1</td><td>R$ 11,90</td></tr></table>
-        <p class="mini">Comprou bump → joga após o Pix → ganha N título(s) sorteado(s) → grupo. Roleta (5 giros) sorteia 2 títulos.</p>
-      </div>
-      <div class="panel"><h4>VSL (delay de oferta)</h4><p style="font-size:14px;color:#eee">Liberar botão só após o vídeo <span class="tog"></span> · duração configurável</p></div>
-    </div>
-  </div>
-</div>
-
 <script>
-/* ===== CONFIG ===== */
-const CFG = {
-  minPagamento:9.90,
-  premioEntrada:'credito',  /* 'credito' (R$10 abate na compra) ou 'titulo' (concorre, vale com a compra) — setado no backoffice */
-  creditoEntrada:10,
-  vitrinePremios:['R$5','R$10','R$15','R$20','🎟️','R$200','R$400','R$500'],  /* prêmios mostrados na raspadinha/chutão */
-  gameBumps:[
-    {key:'rasp', ico:'🪙', game:'rasp', qtd:3, preco:9.90,  wins:1},
-    {key:'rol',  ico:'🎡', game:'rol',  qtd:5, preco:14.90, wins:2},  /* 5 giros = sorteia 2 títulos */
-    {key:'gol',  ico:'⚽', game:'gol',  qtd:3, preco:11.90, wins:1},
-  ],
-  creditoOpcoes:[5,10,15,20],
-  roletaSegs:[{t:'R$5',v:5},{t:'R$10',v:10},{t:'R$15',v:15},{t:'R$20',v:20},{t:'R$250',v:250},{t:'🎟️',v:'tit'},{t:'QUASE',v:'quase'},{t:'R$500',v:500}],
-  roletaForcar:[0,1,2,3],   /* entrada entrega crédito R$5-20 */
-  roletaTitulo:5,           /* segmento do TÍTULO (o que a gente entrega de verdade) */
-  roletaQuase:6,            /* segmento FOI POR POUCO (near-miss dos jogos extras) */
-  pacotes:[
-    {nome:"1 Título", chances:1, preco:19.90},
-    {nome:"3 Títulos", chances:3, preco:39.90},
-    {nome:"6 Títulos", chances:6, preco:69.90},
-  ],
-  vslSegundos:6,
+/* ===== CONFIG (backoffice = fonte da verdade) =====
+   PP_DEFAULTS = config de fábrica. O backoffice (/admin/) grava em localStorage['premiapix.config'];
+   o funil lê no boot e renderiza a partir disso. Ver Premia_Pix_Backoffice_PRD.md (schema premiapix.v1). */
+const PP_KEY='premiapix.config';
+const PP_DEFAULTS = {
+  _meta:{ schema:'premiapix.v1', version:1 },
+  premio:{
+    tipoEntrada:'credito',                 /* 'credito' (abate na compra) | 'titulo' (concorre) */
+    creditoEntrada:10,
+    creditoOpcoes:[5,10,15,20],
+    minPagamento:9.90,
+    vitrinePremios:['R$5','R$10','R$15','R$20','🎟️','R$200','R$400','R$500'],
+    grandePremioLabel:'R$ 500 MIL'
+  },
+  jogos:{
+    roleta:{ ativo:true, label:'Roleta Premiada', sub:'Gira e veja seu prêmio parar', ico:'🎡',
+      ratinho:'Roda essa roleta que o teu Pix tá quase caindo! 🎡', cta:'GIRAR 🎯', micro:'Ganha o que parar no ponteiro',
+      segs:[{t:'R$5',v:5},{t:'R$10',v:10},{t:'R$15',v:15},{t:'R$20',v:20},{t:'R$250',v:250},{t:'🎟️',v:'tit'},{t:'QUASE',v:'quase'},{t:'R$500',v:500}],
+      forcar:[0,1,2,3], idxTitulo:5, idxQuase:6 },
+    raspadinha:{ ativo:true, label:'Raspadinha da Sorte', sub:'Raspou, achou, é Pix na conta!', ico:'🪙',
+      ratinho:'Raspa essa que tem dinheiro escondido aí! 🪙', sub2:'Escolhe <b style="color:var(--gold)">1 das 8</b> raspadinhas e descobre o que tem embaixo 👇',
+      micro:'👆 Toca numa raspadinha pra revelar', celulas:8 },
+    chutao:{ ativo:true, label:'Chutão da Copa', sub:'Fez o gol, levou o Pix! ⚽', ico:'⚽',
+      ratinho:'Chuta pro gol que o Pix é teu, parça! ⚽', hint:'👆 Toca no canto que você quer chutar',
+      micro:'Mandou no canto, o Crédito da Sorte é seu!', alvos:8 },
+    regras:{ entradaSempreGanha:true, bumpNuncaGanha:true, musica:true }
+  },
+  oferta:{
+    bumpsAtivo:true,
+    pacotes:[
+      {nome:'Início da Sorte', sub:'1 Título de Capitalização', titulos:1, preco:19.90, destaque:false, selo:''},
+      {nome:'Sorte em Dobro',  sub:'3 Títulos · 3x mais chances', titulos:3, preco:39.90, destaque:true,  selo:'⭐ MAIS ESCOLHIDO'},
+      {nome:'Pé Quente',       sub:'6 Títulos · 6x mais chances', titulos:6, preco:69.90, destaque:false, selo:''}
+    ],
+    bumps:[
+      {key:'rasp', ico:'🪙', game:'rasp', label:'3x Raspadinha',    desc:'raspa 3 vezes seguidas', qtd:3, titulos:1, preco:9.90},
+      {key:'rol',  ico:'🎡', game:'rol',  label:'5 Roletas',        desc:'gira a roleta 5 vezes',  qtd:5, titulos:2, preco:14.90},
+      {key:'gol',  ico:'⚽', game:'gol',  label:'3 Chutões da Copa', desc:'chuta 3 vezes pro gol',  qtd:3, titulos:1, preco:11.90}
+    ],
+    vsl:{ delayOferta:true, segundos:6 }
+  },
+  social:{
+    toasts:[
+      {nome:'Maria José',cidade:'Feira de Santana/BA',premio:'3 Títulos'},{nome:'João Batista',cidade:'Caruaru/PE',premio:'6 Títulos'},
+      {nome:'Sebastiana',cidade:'Montes Claros/MG',premio:'3 Títulos'},{nome:'Antônio Carlos',cidade:'Duque de Caxias/RJ',premio:'6 Títulos'},
+      {nome:'Cleide',cidade:'Parnaíba/PI',premio:'3 Títulos'},{nome:'Geraldo',cidade:'Imperatriz/MA',premio:'6 Títulos'},
+      {nome:'Fátima',cidade:'Petrolina/PE',premio:'3 Títulos'},{nome:'Dona Lúcia',cidade:'Crato/CE',premio:'6 Títulos'}
+    ],
+    intervaloMs:4800, telas:['A9']
+  },
+  telas:{
+    A2:{ headline:'Falta só <span class="g">1 passo</span> pra você jogar!', sub:'Pra liberar seu jogo e mandar seu prêmio, me diz seu nome e WhatsApp.',
+      phName:'👤 Como você quer ser chamado?', phWhats:'📱 (DDD) 9 0000-0000', optin:'Quero receber meu prêmio e o sorteio no WhatsApp', optinAtivo:true,
+      cta:'Liberar agora ▶️', micro:'🔒 Seus dados ficam seguros. A gente usa só pra te avisar do seu prêmio.' },
+    A3:{ ratinho:'Boa, {nome}! Escolhe seu jogo da sorte 👇', headline:'Escolhe 1 e ganha <span class="g">AGORA</span> 🤑',
+      sub:'Hoje o Ratinho decidiu mudar a <b style="color:var(--gold)">SUA</b> sorte. 🙏 Confia, escolhe seu jogo e joga agora. 👇',
+      live:'🔴 1.247 jogando agora · todo mundo já saiu ganhando', randomHot:true },
+    A7:{ headCredito:['É TUA, {nome}! Você GANHOU {v}! 🔥','É TUA, {nome}! GANHOU {v} agora mesmo! 🙏','Pode comemorar, {nome} — é TUA! GANHOU {v}! 🎉'],
+      headTitulo:'É TUA, {nome}! Você GANHOU <span style="color:var(--orange)">1 TÍTULO</span>! 🎟️',
+      credLbl:'SEU CRÉDITO DA SORTE', explain:'💥 E tem MAIS: dá pra virar o jogo e levar <b>R$ 500 mil</b>. Aperta o play que o Ratinho te conta como 👇',
+      vslMicro:'🎤 Aperta o play — o Ratinho fala com você', lockMsg:'🔒 Assista o vídeo até o fim pra liberar seus títulos',
+      ofertaSub:'Escolhe seus <b style="color:var(--gold)">Títulos de Capitalização</b> — quanto mais título, mais chances dos <b style="color:var(--gold)">R$ 500 mil</b>!', cta:'Quero meus títulos 🍀' },
+    A9:{ bannerImg:'banner_checkout_premia_pix.png', reservaMin:10, secDados:'Seus dados',
+      cpfHint:'Só pra registrar seus títulos no seu nome.', validarCpf:false,
+      bumpTitle:'💸 QUER CONCORRER A R$ 500 NO PIX? ESCOLHE E JOGA DEPOIS DO PIX',
+      cofreMsg:'💰 Sobrou <b>{x}</b> do seu Crédito! Guardamos no seu Cofre Premia Pix. 😉',
+      trust:['🔒 Seguro','⚡ Pix na hora','🎤 Premia Pix'], cta:'Pagar no Pix 🔒' },
+    A11:{ ratinho:'Tô só esperando seu Pix cair! ⏳', sub:'Assim que confirmar, seus Títulos entram no sorteio na hora.',
+      expiraMin:14, cta:'Já paguei 🔄', statusMsg:'⏳ aguardando… atualiza sozinho' },
+    AB:{ bigPool:['FOI POR POUCO!','PASSOU PERTO! 🍀','QUASE LÁ!','TÁ CHEGANDO! 🔥','POR UM TRIZ!','SEGUE FIRME! 💪'],
+      emojiPool:['😅','😬','🍀','💪','🙏','😮‍💨'],
+      subPool:['Mas seus títulos seguem valendo no sorteio dos <b>R$ 500 mil</b>! 🍀','Calma que a sorte tá rondando — e seus títulos continuam na disputa.','Cada jogada é só pra emoção; o que vale mesmo são seus títulos, e eles tão garantidos! 💪','Não foi agora, mas tá tudo registrado no seu nome e concorrendo pra você.','A sua hora chega — seus títulos não saem da disputa dos <b>R$ 500 mil</b>! 🙏'],
+      trust:'✅ Tudo registrado no seu nome, na hora. Cada título aqui é mais uma chance sua nos <b>R$ 500 mil</b> — sem pegadinha, pode conferir. 🤝',
+      ctaAgain:'Jogar de novo 🎮', ctaFinal:'Receber meus títulos 🎟️' }
+  }
 };
-const TOASTS=[["Maria José","Feira de Santana/BA","3 Títulos"],["João Batista","Caruaru/PE","6 Títulos"],["Sebastiana","Montes Claros/MG","3 Títulos"],["Antônio Carlos","Duque de Caxias/RJ","6 Títulos"],["Cleide","Parnaíba/PI","3 Títulos"],["Geraldo","Imperatriz/MA","6 Títulos"],["Fátima","Petrolina/PE","3 Títulos"],["Dona Lúcia","Crato/CE","6 Títulos"]];
+function ppMerge(base,ov){ if(Array.isArray(base)) return Array.isArray(ov)?ov:base;
+  if(base&&typeof base==='object'){ const o=Array.isArray(base)?[]:{...base}; if(ov&&typeof ov==='object') for(const k in ov) o[k]=ppMerge(base[k],ov[k]); return o; }
+  return ov===undefined?base:ov; }
+function loadPP(){ try{ const s=localStorage.getItem(PP_KEY); if(s) return ppMerge(PP_DEFAULTS,JSON.parse(s)); }catch(e){} return JSON.parse(JSON.stringify(PP_DEFAULTS)); }
+const PP = loadPP();
+/* shims: o código de jogo legado lê CFG.* e TOASTS — derivam de PP */
+const CFG = {
+  get minPagamento(){return PP.premio.minPagamento;},
+  get premioEntrada(){return PP.premio.tipoEntrada;}, set premioEntrada(v){PP.premio.tipoEntrada=v;},
+  get creditoEntrada(){return PP.premio.creditoEntrada;},
+  get vitrinePremios(){return PP.premio.vitrinePremios;},
+  get gameBumps(){return PP.oferta.bumps.map(b=>({key:b.key,ico:b.ico,game:b.game,qtd:b.qtd,preco:b.preco,wins:b.titulos}));},
+  get creditoOpcoes(){return PP.premio.creditoOpcoes;},
+  get roletaSegs(){return PP.jogos.roleta.segs;},
+  get roletaForcar(){return PP.jogos.roleta.forcar;},
+  get roletaTitulo(){return PP.jogos.roleta.idxTitulo;},
+  get roletaQuase(){return PP.jogos.roleta.idxQuase;},
+  get pacotes(){return PP.oferta.pacotes.map(p=>({nome:p.titulos+' '+(p.titulos===1?'Título':'Títulos'),chances:p.titulos,preco:p.preco}));},
+  get vslSegundos(){return PP.oferta.vsl.segundos;},
+};
+const TOASTS = PP.social.toasts.map(t=>[t.nome,t.cidade,t.premio]);
+
+/* ===== APPLY CONFIG — injeta textos/preços/imagens/toggles nas telas da plataforma ===== */
+function ppSet(sel,v){ const e=document.querySelector(sel); if(e&&v!=null)e.innerHTML=v; }
+function ppPH(sel,v){ const e=document.querySelector(sel); if(e&&v!=null)e.placeholder=v; }
+function ppAttr(sel,a,v){ const e=document.querySelector(sel); if(e&&v!=null)e.setAttribute(a,v); }
+function applyConfig(){
+  const T=PP.telas, J=PP.jogos, O=PP.oferta;
+  if(S.pacote>=O.pacotes.length||S.pacote<0)S.pacote=Math.min(1,O.pacotes.length-1);
+  /* A2 */
+  ppSet('#A2 h1.head',T.A2.headline); ppSet('#A2 .sub',T.A2.sub); ppPH('#inName',T.A2.phName); ppPH('#inWhats',T.A2.phWhats);
+  ppSet('#a2optinTxt',T.A2.optin); { const c=document.querySelector('#A2 .chk'); if(c)c.style.display=T.A2.optinAtivo?'flex':'none'; }
+  ppSet('#A2 .cta',T.A2.cta); ppSet('#A2 .micro',T.A2.micro);
+  /* A3 */
+  ppSet('#A3 h1.head',T.A3.headline); ppSet('#A3 .sub',T.A3.sub); ppSet('#A3 .live',T.A3.live);
+  [['gc0','raspadinha'],['gc1','roleta'],['gc2','chutao']].forEach(([id,g])=>{ const c=document.getElementById(id); if(!c)return; const j=J[g];
+    const ico=c.querySelector('.ico'),b=c.querySelector('.gt b'),sm=c.querySelector('.gt small'); if(ico)ico.textContent=j.ico; if(b)b.textContent=j.label; if(sm)sm.textContent=j.sub; c.style.display=j.ativo?'flex':'none'; });
+  /* A4/A5/A6 (balões do Ratinho vêm das reset funcs) */
+  ppSet('#spinBtn',J.roleta.cta); ppSet('#A4 .micro',J.roleta.micro); ppSet('#A5 .sub',J.raspadinha.sub2); ppSet('#A6 .micro',J.chutao.micro);
+  /* A7 */
+  ppSet('#A7 .explain',T.A7.explain); ppSet('#a7lockTxt',T.A7.lockMsg); ppSet('#A7 .bnTxt b',PP.premio.grandePremioLabel);
+  ppSet('#A7 #offerBlock .sub',T.A7.ofertaSub); ppSet('#A7 #offerBlock .cta',T.A7.cta);
+  { const box=document.querySelector('#A7 .pkgs'); if(box){ box.innerHTML=O.pacotes.map((p,i)=>
+      `<div class="pkg${i===S.pacote?' sel':''}" id="pkg${i}" onclick="setPackage(${i})">${p.destaque&&p.selo?`<span class="star">${p.selo}</span>`:''}<div class="pl">${p.nome}<small>${p.sub}</small></div><div class="pr" id="pkgpr${i}">${fmt(p.preco)}</div></div>`).join(''); } }
+  /* A9 */
+  ppAttr('#A9 .ckHero img','src',T.A9.bannerImg);
+  ppSet('#A9 .ckBanner',`⏰ Sua reserva expira em ${String(T.A9.reservaMin).padStart(2,'0')}:00`);
+  ppSet('#a9secDadosTxt',T.A9.secDados); ppSet('#A9 .ckHint',T.A9.cpfHint); ppSet('#A9 .ckIntTitle',T.A9.bumpTitle);
+  O.bumps.forEach(b=>{ const el=document.getElementById('gb-'+b.key); if(!el)return; const ic=el.querySelector('.ckIntIco'),n=el.querySelector('.n'),d=el.querySelector('.d'),pr=el.querySelector('.ckIntPr');
+    if(ic)ic.textContent=b.ico; if(n)n.textContent=b.label; if(d)d.textContent=b.desc; if(pr)pr.textContent='+'+fmt(b.preco); });
+  { const ci=document.querySelector('#A9 .ckInt'); if(ci)ci.style.display=O.bumpsAtivo?'block':'none'; }
+  ppSet('#A9 .trustRow',T.A9.trust.map(t=>`<span>${t}</span>`).join('')); ppSet('#A9 .ckBody > .cta',T.A9.cta);
+  /* A11 */
+  ppSet('#A11 .bubble',T.A11.ratinho); ppSet('#A11 .sub',T.A11.sub); ppSet('#A11 .cta.green',T.A11.cta); ppSet('#pixStatus',T.A11.statusMsg);
+  /* AB */
+  ppSet('#bonusTrust',T.AB.trust);
+}
 
 /* ===== ESTADO ===== */
 const S={nome:"",nomeFull:"",whats:"",jogo:"",pacote:1,premioTipo:'credito',tituloEntrada:0,games:{rasp:false,rol:false,gol:false},bonusQueue:[],bonusMode:false,bonusCount:{rasp:0,rol:0,gol:0},bonusUsed:{rasp:0,rol:0,gol:0},bonusWinAt:{rasp:[],rol:[],gol:[]},bonusWinNow:false,extraTitulos:0,bonusHistory:[],nearMiss:0,lastBonusGame:"",credito:0};
@@ -698,12 +700,7 @@ function goScreen(id){ stopAllAudio();
   if(id==='A9'){ if(!toastInt) startToasts(); } else stopToasts();
 }
 function finishGame(){ if(S.bonusMode) goScreen('AB'); else goScreen('A7'); }
-function setView(v){ stopAllAudio(); stopToasts();
-  document.getElementById('tab-cli').classList.toggle('active',v==='cli');
-  document.getElementById('tab-bo').classList.toggle('active',v==='bo');
-  document.getElementById('phoneWrap').style.display=v==='cli'?'flex':'none';
-  document.getElementById('backoffice').classList.toggle('show',v==='bo');
-  if(v==='cli') startToasts(); }
+/* backoffice movido pra /admin/ (standalone) — toggle removido do funil */
 function resetFlow(){ Object.assign(S,{nome:"",nomeFull:"",whats:"",pacote:1,premioTipo:'credito',tituloEntrada:0,games:{rasp:false,rol:false,gol:false},bonusQueue:[],bonusMode:false,bonusCount:{rasp:0,rol:0,gol:0},bonusUsed:{rasp:0,rol:0,gol:0},bonusWinAt:{rasp:[],rol:[],gol:[]},bonusWinNow:false,extraTitulos:0,bonusHistory:[],nearMiss:0,lastBonusGame:"",credito:0});
   ['inName','inWhats','inCkName','inCkPhone','inCpf'].forEach(i=>{const e=document.getElementById(i);if(e)e.value="";});
   ['gb-rasp','gb-rol','gb-gol'].forEach(i=>{const e=document.getElementById(i);if(e)e.classList.remove('on');});
@@ -719,7 +716,7 @@ function submitGate(){ const n=document.getElementById('inName').value.trim(),w=
   if(n.length<2){document.getElementById('inName').classList.add('field-err');ok=false;}
   if(w.length!==11){document.getElementById('inWhats').classList.add('field-err');document.getElementById('whatsErr').style.display='block';ok=false;}
   if(!ok)return; S.nomeFull=n;S.nome=n.split(' ')[0];S.whats=w;
-  document.getElementById('a3hi').textContent=`Boa, ${S.nome}! Escolhe seu jogo da sorte 👇`; goScreen('A3'); }
+  document.getElementById('a3hi').textContent=PP.telas.A3.ratinho.replace(/{nome}/g,S.nome); goScreen('A3'); }
 
 /* ===== PRÊMIO ===== */
 function drawCredit(){ return CFG.creditoOpcoes[Math.floor(Math.random()*CFG.creditoOpcoes.length)]; }
@@ -732,7 +729,7 @@ function randomizeGames(){ const i=Math.floor(Math.random()*3); for(let k=0;k<3;
 let wheelBuilt=false,wheelSpun=false;
 function buildWheel(){ const w=document.getElementById('wheel'),segs=CFG.roletaSegs,cols=['#FF7A00','#FFC83D','#00B86B','#FFC83D','#FF7A00','#FFC83D','#00B86B','#FFC83D']; let st=[]; for(let i=0;i<segs.length;i++){ const c=(i===CFG.roletaTitulo)?'#16A34A':(i===CFG.roletaQuase)?'#534d6b':cols[i%cols.length]; st.push(`${c} ${i*45}deg ${(i+1)*45}deg`); } w.style.background=`conic-gradient(${st.join(',')})`;
   w.querySelectorAll('.wlbl').forEach(e=>e.remove()); const R=90; for(let i=0;i<segs.length;i++){ const a=(i*45+22.5)*Math.PI/180,x=Math.sin(a)*R,y=-Math.cos(a)*R; const l=document.createElement('span'); l.className='wlbl'; l.textContent=segs[i].t; if(i===CFG.roletaTitulo)l.style.fontSize='18px'; if(i===CFG.roletaQuase)l.style.fontSize='9px'; l.style.left=`calc(50% + ${x}px)`; l.style.top=`calc(50% + ${y}px)`; w.appendChild(l); } wheelBuilt=true; }
-function resetWheel(){ if(!wheelBuilt)buildWheel(); const w=document.getElementById('wheel'); w.style.transition='none'; w.style.transform='rotate(0deg)'; wheelSpun=false; document.getElementById('spinBtn').disabled=false; const f=document.getElementById('rolFlash'); if(f)f.classList.remove('on'); document.getElementById('a4hi').textContent=S.bonusMode?`🎡 Roleta ${S.bonusUsed.rol} de ${S.bonusCount.rol} · gira e vê no que dá!`:'Roda essa roleta que o teu Pix tá quase caindo! 🎡'; }
+function resetWheel(){ if(!wheelBuilt)buildWheel(); const w=document.getElementById('wheel'); w.style.transition='none'; w.style.transform='rotate(0deg)'; wheelSpun=false; document.getElementById('spinBtn').disabled=false; const f=document.getElementById('rolFlash'); if(f)f.classList.remove('on'); document.getElementById('a4hi').textContent=S.bonusMode?`🎡 Roleta ${S.bonusUsed.rol} de ${S.bonusCount.rol} · gira e vê no que dá!`:PP.jogos.roleta.ratinho; }
 function spinWheel(){ if(wheelSpun)return; wheelSpun=true; document.getElementById('spinBtn').disabled=true; S.jogo='roleta'; startGameMusic();
   let theta;
   if(S.bonusMode){
@@ -752,7 +749,7 @@ function spinWheel(){ if(wheelSpun)return; wheelSpun=true; document.getElementBy
 let scratchDone=false;
 function setRev(cell,txt){ const r=cell.querySelector('.rev'); r.textContent=txt; r.style.fontSize=txt.startsWith('R$')?'16px':'28px'; }
 function initScratch(){ S.jogo='raspadinha'; if(!S.bonusMode)setEntryPrize(); scratchDone=false; startGameMusic();
-  document.getElementById('a5hi').textContent=S.bonusMode?`🪙 Raspadinha ${S.bonusUsed.rasp} de ${S.bonusCount.rasp} · raspa uma!`:'Raspa essa que tem dinheiro escondido aí! 🪙';
+  document.getElementById('a5hi').textContent=S.bonusMode?`🪙 Raspadinha ${S.bonusUsed.rasp} de ${S.bonusCount.rasp} · raspa uma!`:PP.jogos.raspadinha.ratinho;
   document.getElementById('scratchMicro').textContent='👆 Raspa uma pra revelar';
   const grid=document.getElementById('scratchGrid'); grid.innerHTML='';
   for(let i=0;i<8;i++){ const cell=document.createElement('button'); cell.className='scratchCell'; cell.innerHTML='<span class="rev"></span><span class="cov">RASPE</span>'; cell.onclick=()=>revealCell(cell); grid.appendChild(cell); } }
@@ -781,8 +778,8 @@ function startGoal(){ S.jogo='gol'; golShot=false; buildGoalTargets(); if(!S.bon
   ball.style.transition='none'; ball.style.transform='translateX(-50%)'; ball.style.opacity='1';
   keeper.style.transition='none'; keeper.style.transform='translate(-50%,-50%)';
   flash.classList.remove('on'); flash.textContent='GOOOL! 🎉';
-  document.getElementById('golHi').textContent=S.bonusMode?`⚽ Chutão ${S.bonusUsed.gol} de ${S.bonusCount.gol} · escolhe onde chutar!`:'Chuta pro gol que o Pix é teu, parça! ⚽';
-  document.getElementById('golHintTxt').textContent='👆 Toca num dos 8 cantos pra chutar';
+  document.getElementById('golHi').textContent=S.bonusMode?`⚽ Chutão ${S.bonusUsed.gol} de ${S.bonusCount.gol} · escolhe onde chutar!`:PP.jogos.chutao.ratinho;
+  document.getElementById('golHintTxt').textContent=PP.jogos.chutao.hint;
   requestAnimationFrame(()=>{ ball.style.transition=''; keeper.style.transition=''; }); }
 function shootGoal(zone){ if(golShot)return; golShot=true;
   const ball=document.getElementById('golBall'),keeper=document.getElementById('golKeeper'),flash=document.getElementById('golFlash');
@@ -818,16 +815,16 @@ function shootGoal(zone){ if(golShot)return; golShot=true;
 /* ===== A7 (vitória + VSL + oferta com delay) ===== */
 function renderWin(){ const nome=S.nome||'amigo(a)'; if(!S.premioTipo)setEntryPrize(); const chLbl=document.querySelector('#A7 .chLbl');
   if(S.premioTipo==='titulo'){
-    document.getElementById('a7head').innerHTML=`É TUA, ${nome}! Você GANHOU <span style="color:var(--orange)">1 TÍTULO</span>! 🎟️`;
+    document.getElementById('a7head').innerHTML=PP.telas.A7.headTitulo.replace(/{nome}/g,nome);
     if(chLbl)chLbl.textContent='VOCÊ GANHOU';
     document.getElementById('prizeVal').textContent='1 TÍTULO 🎟️';
     document.getElementById('chSub').textContent=`+1 número no sorteio, ${nome}! 🍀`;
     document.getElementById('a8credit').textContent='🎟️ Seu título grátis entra no sorteio junto com os que você comprar!';
   } else {
     const v=`<span style="color:var(--orange)">${fmt(S.credito)}</span>`;
-    const heads=[`É TUA, ${nome}! Você GANHOU ${v}! 🔥`,`É TUA, ${nome}! GANHOU ${v} agora mesmo! 🙏`,`Pode comemorar, ${nome} — é TUA! GANHOU ${v}! 🎉`];
+    const heads=PP.telas.A7.headCredito.map(h=>h.replace(/{nome}/g,nome).replace(/{v}/g,v));
     document.getElementById('a7head').innerHTML=heads[Math.floor(Math.random()*heads.length)];
-    if(chLbl)chLbl.textContent='SEU CRÉDITO DA SORTE';
+    if(chLbl)chLbl.textContent=PP.telas.A7.credLbl;
     document.getElementById('prizeVal').textContent=fmt(S.credito);
     document.getElementById('chSub').textContent=`💰 é seu, ${nome}!`;
     document.getElementById('a8credit').textContent=`🎁 Seu Crédito de ${fmt(S.credito)} será aplicado no final!`;
@@ -837,7 +834,7 @@ function renderWin(){ const nome=S.nome||'amigo(a)'; if(!S.premioTipo)setEntryPr
   for(let k=0;k<3;k++)document.getElementById('pkgpr'+k).textContent=fmt(CFG.pacotes[k].preco);
   resetVSL(); fireConfetti('A7'); }
 let vslInt=null;
-function resetVSL(){ stopVslPad(); if(vslInt){clearInterval(vslInt);vslInt=null;} document.getElementById('vslSeek').style.width='0%'; document.getElementById('vslTime').textContent='1:00'; document.getElementById('vslPlayBtn').style.display='flex'; document.getElementById('vslMicro').textContent='🎤 Aperta o play — o Ratinho fala com você'; }
+function resetVSL(){ stopVslPad(); if(vslInt){clearInterval(vslInt);vslInt=null;} document.getElementById('vslSeek').style.width='0%'; document.getElementById('vslTime').textContent='1:00'; document.getElementById('vslPlayBtn').style.display='flex'; document.getElementById('vslMicro').textContent=PP.telas.A7.vslMicro; }
 function playVSL(){ if(vslInt)return; startVslPad(); tone(659.25,.3,'sine',.08); document.getElementById('vslPlayBtn').style.display='none'; document.getElementById('vslMicro').textContent='🎬 Ratinho falando…';
   let t=0,dur=CFG.vslSegundos; vslInt=setInterval(()=>{ t+=.1; document.getElementById('vslSeek').style.width=Math.min(t/dur*100,100)+'%'; const sec=Math.max(0,Math.round(60-(t/dur*60))); document.getElementById('vslTime').textContent=`0:${String(sec).padStart(2,'0')}`; if(t>=dur){ clearInterval(vslInt); vslInt=null; stopVslPad(); revealOffer(); } },100); }
 function revealOffer(){ document.getElementById('lockBox').style.display='none'; document.getElementById('offerBlock').style.display='flex'; document.getElementById('vslMicro').textContent='✅ Liberado! Escolhe seus títulos 👇'; tone(880,.4,'triangle',.1); document.getElementById('offerBlock').scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -857,7 +854,7 @@ function recalc(){ const p=CFG.pacotes[S.pacote]; const titulo=S.premioTipo==='t
   else { document.getElementById('descLbl').textContent='🎁 Crédito da Sorte'; document.getElementById('descVal').textContent='− '+fmt(desconto); }
   const bl=document.getElementById('bumpLine'); if(extras>0){bl.style.display='flex';document.getElementById('bumpVal').textContent=fmt(extras);}else bl.style.display='none';
   document.getElementById('totalVal').textContent=fmt(total);
-  const cf=document.getElementById('cofreNote'); if(sobra>0){cf.style.display='block';document.getElementById('cofreVal').textContent=fmt(sobra);}else cf.style.display='none';
+  const cf=document.getElementById('cofreNote'); if(sobra>0){cf.style.display='block';cf.innerHTML=PP.telas.A9.cofreMsg.replace('{x}',fmt(sobra));}else cf.style.display='none';
   if(!document.getElementById('inCkName').value)document.getElementById('inCkName').value=S.nomeFull||'';
   if(!document.getElementById('inCkPhone').value)document.getElementById('inCkPhone').value=document.getElementById('inWhats').value||''; }
 function pay(){ const cpf=document.getElementById('inCpf').value.replace(/\D/g,''); if(cpf.length!==11){document.getElementById('inCpf').classList.add('field-err');document.getElementById('cpfErr').style.display='block';return;}
@@ -868,19 +865,12 @@ function pickWins(qtd,wins){ const a=[...Array(qtd)].map((_,i)=>i+1); for(let i=
 /* ===== A11 PIX ===== */
 let pixInt;
 function buildQR(){ const q=document.getElementById('qrCode'); q.innerHTML=''; for(let i=0;i<441;i++){const c=document.createElement('i');if(Math.random()>.5)c.className='b';q.appendChild(c);} }
-function startPixTimer(){ clearInterval(pixInt); let t=872; const el=document.getElementById('pixTimer'); pixInt=setInterval(()=>{t--;if(t<0){clearInterval(pixInt);return;}el.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;},1000); }
+function startPixTimer(){ clearInterval(pixInt); let t=(PP.telas.A11.expiraMin||14)*60; const el=document.getElementById('pixTimer'); pixInt=setInterval(()=>{t--;if(t<0){clearInterval(pixInt);return;}el.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;},1000); }
 function confirmPix(){ document.getElementById('pixStatus').innerHTML='✅ Pagamento confirmado!'; clearInterval(pixInt); tone(880,.3,'triangle',.1); setTimeout(()=>{ if(S.bonusQueue.length>0){ S.bonusMode=true; playNextBonus(); } else goScreen('A10'); },800); }
 
 /* ===== JOGO BÔNUS (nunca ganha — só emoção) ===== */
 function playNextBonus(){ const g=S.bonusQueue.shift(); if(!g){ S.bonusMode=false; goScreen('A10'); return; } S.bonusUsed[g]++; S.lastBonusGame=g; S.bonusWinNow=S.bonusWinAt[g].includes(S.bonusUsed[g]); if(S.bonusWinNow)S.extraTitulos++; S.bonusHistory.push({game:g,n:S.bonusUsed[g],win:S.bonusWinNow}); if(g==='rasp')goScreen('A5'); else if(g==='gol')goScreen('A6'); else goScreen('A4'); }
-const LOSS_BIG=['FOI POR POUCO!','PASSOU PERTO! 🍀','QUASE LÁ!','TÁ CHEGANDO! 🔥','POR UM TRIZ!','SEGUE FIRME! 💪'];
-const LOSS_EMOJI=['😅','😬','🍀','💪','🙏','😮‍💨'];
-const LOSS_SUB=[
-  'Mas seus títulos seguem valendo no sorteio dos <b>R$ 500 mil</b>! 🍀',
-  'Calma que a sorte tá rondando — e seus títulos continuam na disputa.',
-  'Cada jogada é só pra emoção; o que vale mesmo são seus títulos, e eles tão garantidos! 💪',
-  'Não foi agora, mas tá tudo registrado no seu nome e concorrendo pra você.',
-  'A sua hora chega — seus títulos não saem da disputa dos <b>R$ 500 mil</b>! 🙏'];
+const LOSS_BIG=PP.telas.AB.bigPool, LOSS_EMOJI=PP.telas.AB.emojiPool, LOSS_SUB=PP.telas.AB.subPool;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function renderBonusReport(){ const el=document.getElementById('bonusReport'); if(!el)return;
   if(!S.bonusHistory.length){ el.innerHTML=''; return; }
@@ -913,8 +903,8 @@ function renderBonus(){ const nome=S.nome||'amigo(a)'; const restam=S.bonusQueue
     document.getElementById('abSub').innerHTML=`${cont}${rnd(LOSS_SUB)}`;
   }
   renderBonusReport();
-  if(restam>0){ cta.textContent='Jogar de novo 🎮'; cta.className='cta'; cta.onclick=playNextBonus; }
-  else { cta.textContent='Receber meus títulos 🎟️'; cta.className='cta'; cta.onclick=function(){S.bonusMode=false;goScreen('A10');}; } }
+  if(restam>0){ cta.textContent=PP.telas.AB.ctaAgain; cta.className='cta'; cta.onclick=playNextBonus; }
+  else { cta.textContent=PP.telas.AB.ctaFinal; cta.className='cta'; cta.onclick=function(){S.bonusMode=false;goScreen('A10');}; } }
 
 /* ===== A10 ===== */
 function renderThanks(){ playWin(); fireConfetti('A10'); resetThanks(); const base=CFG.pacotes[S.pacote].chances, ganhos=(S.tituloEntrada||0)+(S.extraTitulos||0), ch=base+ganhos;
@@ -929,9 +919,8 @@ let toastInt;
 function startToasts(){ stopToasts(); setTimeout(showToast,1000); toastInt=setInterval(showToast,4800); }
 function stopToasts(){ clearInterval(toastInt); toastInt=null; document.getElementById('toast').classList.remove('show'); }
 function showToast(){ const t=document.getElementById('toast'),[n,c,p]=TOASTS[Math.floor(Math.random()*TOASTS.length)]; document.getElementById('toastTxt').innerHTML=`<b>${n}</b>, de ${c}<small>acabou de garantir ${p} 🎉</small>`; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3600); }
-function boMod(id,el){ document.querySelectorAll('.bo-mod').forEach(m=>m.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.bo-side a').forEach(a=>a.classList.remove('active')); el.classList.add('active'); }
-function setPremioEntrada(v){ CFG.premioEntrada=v; const c=document.getElementById('peCred'),t=document.getElementById('peTit'); if(c)c.classList.toggle('active',v==='credito'); if(t)t.classList.toggle('active',v==='titulo'); }
 /* alertas de compra (prova social) rodam SÓ no checkout (A9) — disparados pelo goScreen */
+applyConfig();   /* renderiza as telas da plataforma a partir do config (backoffice = fonte da verdade) */
 </script>
 </body>
 </html>
